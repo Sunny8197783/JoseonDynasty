@@ -5,8 +5,6 @@ extends Node2D
 const POINTS := 10
 const GRAVITY := 520.0
 const DRAG := 0.90
-const INK := Color(0.05, 0.045, 0.05)
-const CRIMSON := Color(0.60, 0.13, 0.19)
 
 @export var segment := 7.0
 @export var width := 9.0
@@ -29,21 +27,11 @@ func _ready() -> void:
 	taper.add_point(Vector2(0.0, 0.55))
 	taper.add_point(Vector2(0.65, 1.0))
 	taper.add_point(Vector2(1.0, 0.35))
-	# 폭 방향으로 투명 → 먹선 → 붉은 천 → 먹선 → 투명. 가장자리가 매끈하게 나온다.
-	var colors := Gradient.new()
-	colors.offsets = PackedFloat32Array([0.0, 0.12, 0.22, 0.32, 0.68, 0.78, 0.88, 1.0])
-	colors.colors = PackedColorArray([Color(INK, 0.0), INK, INK, CRIMSON, CRIMSON, INK, INK, Color(INK, 0.0)])
-	var cloth := GradientTexture2D.new()
-	cloth.gradient = colors
-	cloth.width = 4
-	cloth.height = 64
-	cloth.fill_from = Vector2.ZERO
-	cloth.fill_to = Vector2(0.0, 1.0)
-	_line.texture = cloth
+	_line.texture = preload("res://player/ribbon.png")
 	_line.texture_mode = Line2D.LINE_TEXTURE_STRETCH
 	_line.joint_mode = Line2D.LINE_JOINT_ROUND
 	_line.width_curve = taper
-	_line.width = width + 6.0
+	_line.width = width
 	add_child(_line)
 
 

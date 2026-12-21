@@ -4,7 +4,7 @@ extends CharacterBody2D
 
 enum State { FREE, SLASH, THROW, HURT, DOWN }
 
-const RUN_SPEED := 360.0
+const RUN_SPEED := 270.0
 const START := 3600.0
 const STOP := 3000.0
 ## 저절로 베는 간격, 칼자루를 쥐고 움찔하는 시간, 검이 나갔다 들어오는 시간, 찰칵 하는 때, 베기 전체 시간
@@ -18,11 +18,14 @@ const THROW_SECONDS := 0.17
 ## 못 던지는 순간에 누른 것을 기억해 두는 시간
 const THROW_MEMORY := 0.25
 const HURT_SECONDS := 0.26
-const KNOCKBACK := 520.0
+const KNOCKBACK := 380.0
+## 밀려날 때 발 끌린 자국을 남기는 간격(픽셀)
+const SKID_EVERY := 11.0
 const KEYS := {
 	&"left": [KEY_A, KEY_LEFT], &"right": [KEY_D, KEY_RIGHT], &"up": [KEY_W, KEY_UP], &"back": [KEY_S, KEY_DOWN],
 	&"throw": [KEY_K], &"hurt": [KEY_L], &"down": [KEY_O],
 }
+const SHADOW := preload("res://player/shadow.png")
 const BUTTONS := {&"throw": MOUSE_BUTTON_RIGHT}
 
 var _state := State.FREE
@@ -34,27 +37,30 @@ var _struck := false
 var _clicked := false
 var _waves: Array[SwordWave] = []
 var _next_wave := 0
+var _skid_from := Vector2.ZERO
 
 @onready var _body: NinjaBody = $Body
 @onready var _ribbons: Array[Ribbon] = [$RibbonA, $RibbonB]
 @onready var _flash: IaiFlash = $Body/Lean/Flash
 @onready var _talisman: Talisman = $Talisman
+@onready var _ink: InkMarks = $Ink
 
 
 func _ready() -> void:
 	motion_mode = MOTION_MODE_FLOATING
 	_register_keys()
+	_body.stepped.connect(_leave_footprint)
 	for ribbon in _ribbons:
 		ribbon.reset(_body.knot())
 	for i in WAVES:
 		var wave := SwordWave.new()
+		wave.ink = _ink
 		add_child(wave)
 		_waves.append(wave)
 
 
 func _draw() -> void:
-	draw_set_transform(Vector2(0, 1), 0.0, Vector2(1.0, 0.28))
-	draw_circle(Vector2.ZERO, 40.0, Color(0.12, 0.11, 0.12, 0.2), true, -1.0, true)
+	draw_texture_rect(SHADOW, Rect2(-54.0, -16.0, 108.0, 34.0), false)
 
 
 func _physics_process(delta: float) -> void:
@@ -70,13 +76,14 @@ func _physics_process(delta: float) -> void:
 				_state = State.FREE
 		State.HURT:
 			velocity = velocity.move_toward(Vector2.ZERO, STOP * 0.75 * delta)
+			_skid()
 			if _clock > HURT_SECONDS:
 				_state = State.FREE
 				_body.squash(Vector2(1.05, 0.95))
 		State.DOWN:
 			_fall(direction, delta)
 	move_and_slide()
-	position = position.clamp(Vector2(90, 190), get_viewport_rect().size - Vector2(90, 80))
+	position = position.clamp(Vector2(60, 130), get_viewport_rect().size - Vector2(60, 70))
 	_body.speed = get_real_velocity().length()
 	_choose_pose()
 
@@ -85,7 +92,7 @@ func _process(delta: float) -> void:
 	var moving := get_real_velocity()
 	for ribbon in _ribbons:
 		ribbon.wind = -moving * 3.2 + Vector2(30.0 if not _body.faces_right() else -30.0, -moving.length() * 0.9)
-		ribbon.ground = global_position.y + 3.0
+		ribbon.ground = global_position.y + 2.0
 		ribbon.follow(_body.knot(), delta)
 
 
@@ -96,11 +103,9 @@ func _read_actions(direction: Vector2) -> void:
 		_throw_asked = THROW_MEMORY
 	if Input.is_action_just_pressed(&"down"):
 		_enter(State.DOWN)
-		velocity = Vector2(_back() * 380.0, 0.0)
+		velocity = Vector2(_back() * 270.0, 0.0)
 	elif Input.is_action_just_pressed(&"hurt"):
-		_enter(State.HURT)
-		velocity = Vector2(_back() * KNOCKBACK, 0.0)
-		_body.squash(Vector2(0.9, 1.08), 0.22)
+		_take_hit(Vector2(_back(), 0.0))
 	elif _throw_asked > 0.0 and _can_throw():
 		_throw()
 
@@ -133,7 +138,7 @@ func _auto_slash(delta: float) -> void:
 		_struck = true
 		_body.squash(Vector2(1.14, 0.94), -0.10)
 		_flash.cut()
-		_waves[_next_wave].fly(global_position + Vector2(0, -58) + _aim * 80.0, _aim, maxf(velocity.dot(_aim), 0.0))
+		_waves[_next_wave].fly(global_position + Vector2(0, -36) + _aim * 50.0, _aim, maxf(velocity.dot(_aim), 0.0))
 		_next_wave = (_next_wave + 1) % WAVES
 	elif not _clicked and _clock >= CLICK_AT:
 		_clicked = true
@@ -147,22 +152,48 @@ func _throw() -> void:
 	_throw_asked = 0.0
 	_enter(State.THROW)
 	_body.squash(Vector2(1.10, 0.94), -0.13)
-	_talisman.fly(global_position + Vector2(-_back() * 80.0, -100.0), -_back())
+	_talisman.fly(global_position + Vector2(-_back() * 48.0, -60.0), -_back())
 
 
 func _fall(direction: Vector2, delta: float) -> void:
 	velocity = velocity.move_toward(Vector2.ZERO, 1300.0 * delta)
 	if _clock < 0.30:
 		# 뒤로 떠올랐다가 떨어진다.
-		_body.position.y = -46.0 * sin(_clock / 0.30 * PI)
+		_body.position.y = -30.0 * sin(_clock / 0.30 * PI)
 		_body.squash(Vector2.ONE, _clock / 0.30 * 0.9)
 	elif _body.pose != &"down":
 		_body.position.y = 0.0
 		_body.take(&"down")
 		_body.squash(Vector2(1.18, 0.72))
+		_ink.thud(global_position + Vector2(0, -4), Vector2(46.0, 12.0))
 	elif _clock > 0.8 and direction:
 		_state = State.FREE
 		_body.squash(Vector2(0.85, 1.15))
+
+
+## 맞는다. push는 밀려나는 방향이고, 먹도 그쪽으로 뿜어 나간다.
+func _take_hit(push: Vector2) -> void:
+	_enter(State.HURT)
+	velocity = push * KNOCKBACK
+	_skid_from = global_position
+	_body.squash(Vector2(0.9, 1.08), 0.22)
+	_ink.spray(global_position + Vector2(0, -38), push)
+
+
+## 밀려나는 동안 두 발이 바닥에 끌린 자국
+func _skid() -> void:
+	if global_position.distance_to(_skid_from) < SKID_EVERY:
+		return
+	_ink.skid(global_position, global_position - _skid_from)
+	_skid_from = global_position
+
+
+## 발이 닿은 자리에 자국을 찍는다. 다리는 옆모습이라 앞뒤 거리는 가로로 움직이는 만큼만 준다.
+func _leave_footprint(near: bool, ahead: float) -> void:
+	if velocity.length() < 60.0:
+		return
+	var way := velocity.normalized()
+	_ink.footprint(global_position + Vector2(way.x * ahead, 0.0), way, near)
 
 
 func _choose_pose() -> void:

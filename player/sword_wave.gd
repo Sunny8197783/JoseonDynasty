@@ -1,19 +1,26 @@
 class_name SwordWave
 extends Sprite2D
-## 벨 때 날아가는 먹 검기 하나. 달리던 속도(push)만큼 더 빨리 나간다. 그림은 왼쪽으로 나아가는 초승달(4×3칸)이고, 날아가며 마른다.
+## 벨 때 날아가는 먹 검기 하나. 달리던 속도(push)만큼 더 빨리 나간다. 그림은 공방에서 만든 먹 검기(4×4칸, 왼쪽으로 나아감)이고, 날아가며 마른다.
 
-const SPEED := 820.0
+const SPEED := 640.0
 const SECONDS := 0.6
-const LAST_FRAME := 11
+const LAST_FRAME := 15
+## 이만큼 날아갈 때마다 먹이 떨어진다.
+const SHED_EVERY := 24.0
+
+## 먹을 떨어뜨릴 종이
+var ink: InkMarks
 
 var _flight: Tween
+var _aim := Vector2.LEFT
+var _last := Vector2.ZERO
 
 
 func _init() -> void:
 	texture = preload("res://player/sword_wave.png")
 	hframes = 4
-	vframes = 3
-	offset = Vector2(60.0, 0.0)      # 초승달이 칸의 왼쪽에 있어 가운데로 옮긴다
+	vframes = 4
+	offset = Vector2(34.0, -10.0)      # 초승달이 칸의 왼쪽에 있어 가운데로 옮긴다
 	top_level = true
 	z_index = 1
 	hide()
@@ -23,12 +30,23 @@ func fly(from: Vector2, aim: Vector2, push := 0.0) -> void:
 	if _flight:
 		_flight.kill()
 	global_position = from
+	_aim = aim
+	_last = from
 	rotation = aim.angle() - PI
 	frame = 0
-	scale = Vector2(0.55, 0.45)
+	scale = Vector2(0.42, 0.40)
 	show()
 	_flight = create_tween().set_parallel()
 	_flight.tween_property(self, ^"global_position", from + aim * (SPEED + push) * SECONDS, SECONDS)
 	_flight.tween_property(self, ^"frame", LAST_FRAME, SECONDS).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
-	_flight.tween_property(self, ^"scale", Vector2(0.95, 0.95), SECONDS * 0.4).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+	_flight.tween_property(self, ^"scale", Vector2(0.80, 0.80), SECONDS * 0.4).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
 	_flight.chain().tween_callback(hide)
+	ink.crescent(from, aim, 0.62)
+
+
+## 날아가는 초승달에서 먹이 떨어져, 지나간 길이 초승달 폭만큼 남는다. 마를수록 드물어진다.
+func _process(_delta: float) -> void:
+	if not visible or global_position.distance_to(_last) < SHED_EVERY:
+		return
+	_last = global_position
+	ink.shed(global_position, _aim, scale.y, 1.0 - float(frame) / LAST_FRAME)

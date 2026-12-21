@@ -2,7 +2,7 @@ class_name Talisman
 extends Sprite2D
 ## 던진 부적 한 장.
 
-const SPEED := 1250.0
+const SPEED := 960.0
 const SECONDS := 0.45
 
 

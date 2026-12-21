@@ -3,6 +3,9 @@ extends Node2D
 ## 주인공의 겉모습. 자세 그림을 바꿔 끼우고, 달릴 때는 다리를 직접 움직인다.
 ## 그림은 모두 왼쪽을 보고, 발이 닿는 곳이 원점이다. 그래서 크기는 어떤 자세에서도 같다.
 
+## 달리다가 발이 땅에 닿은 순간. ahead는 몸보다 앞선 거리(픽셀)다.
+signal stepped(near: bool, ahead: float)
+
 const FOOT_IN_PICTURE := Vector2(192, 336)
 const PICTURES := {
 	&"idle": preload("res://player/idle.png"), &"run": preload("res://player/run.png"), 
@@ -107,12 +110,17 @@ func _process(delta: float) -> void:
 	var bob := 0.0
 	var sway := 0.0
 	if walks:
+		var before := _cycle
 		_cycle = fposmod(_cycle + speed * delta * STANCE / (STRIDE * 2.0 * global_scale.y), 1.0)
 		# 디딜 때 살짝 가라앉고 두 발이 뜰 때 올라간다. 한 바퀴에 두 번.
 		bob = 4.0 * cos((_cycle - 0.2) * TAU * 2.0)
 		sway = 0.018 * sin((_cycle - 0.1) * TAU * 2.0)
 		_step(0, fposmod(_cycle + 0.5, 1.0), bob)
 		_step(1, _cycle, bob)
+		if _cycle < before:
+			stepped.emit(true, STRIDE * global_scale.y)
+		elif before < 0.5 and _cycle >= 0.5:
+			stepped.emit(false, STRIDE * global_scale.y)
 	elif pose == &"idle":
 		breath = 0.011 * sin(_time * 2.6)
 		sway = 0.008 * sin(_time * 1.3)
