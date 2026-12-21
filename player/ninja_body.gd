@@ -67,8 +67,11 @@ func _ready() -> void:
 		part.modulate = FAR_LEG
 
 
-func face(right: bool) -> void:
+## at_once면 돌아서는 모습 없이 바로 뒤집는다.
+func face(right: bool, at_once := false) -> void:
 	_facing = -1.0 if right else 1.0
+	if at_once:
+		_turn = _facing
 
 
 func faces_right() -> bool:

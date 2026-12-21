@@ -1,4 +1,4 @@
-[gd_scene load_steps=17 format=3]
+[gd_scene load_steps=20 format=3]
 
 [ext_resource type="Script" path="res://player/player.gd" id="1"]
 [ext_resource type="Script" path="res://demo.gd" id="2"]
@@ -16,8 +16,12 @@
 [ext_resource type="Texture2D" path="res://player/glint.png" id="15"]
 [ext_resource type="Texture2D" path="res://player/paper.png" id="16"]
 [ext_resource type="Script" path="res://player/ink_marks.gd" id="17"]
+[ext_resource type="Script" path="res://enemy/ghost_pack.gd" id="18"]
+[ext_resource type="Resource" path="res://enemy/dalgyal.tres" id="19"]
+[ext_resource type="Script" path="res://enemy/impact.gd" id="20"]
 
 [node name="Main" type="Node2D"]
+y_sort_enabled = true
 
 [node name="Paper" type="CanvasLayer" parent="."]
 layer = -1
@@ -26,6 +30,10 @@ layer = -1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+offset_left = -20.0
+offset_top = -20.0
+offset_right = 20.0
+offset_bottom = 20.0
 texture = ExtResource("16")
 stretch_mode = 1
 
@@ -110,6 +118,17 @@ scale = Vector2(0.28, 0.28)
 texture = ExtResource("12")
 script = ExtResource("6")
 
+[node name="Ghosts" type="Node2D" parent="." node_paths=PackedStringArray("player")]
+script = ExtResource("18")
+player = NodePath("../Player")
+kind = ExtResource("19")
+
+[node name="Impact" type="Node" parent="." node_paths=PackedStringArray("player", "ghosts", "paper")]
+script = ExtResource("20")
+player = NodePath("../Player")
+ghosts = NodePath("../Ghosts")
+paper = NodePath("../Paper")
+
 [node name="Hint" type="CanvasLayer" parent="."]
 
 [node name="Label" type="Label" parent="Hint"]
@@ -124,5 +143,7 @@ theme_override_font_sizes/font_size = 20
 text = "이동 WASD·방향키     베기 자동     부적 K·오른쪽 클릭     맞기 L     쓰러지기 O"
 horizontal_alignment = 1
 
-[node name="Demo" type="Node" parent="."]
+[node name="Demo" type="Node" parent="." node_paths=PackedStringArray("player", "ghosts")]
 script = ExtResource("2")
+player = NodePath("../Player")
+ghosts = NodePath("../Ghosts")

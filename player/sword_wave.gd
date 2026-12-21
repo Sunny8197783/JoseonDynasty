@@ -1,5 +1,5 @@
 class_name SwordWave
-extends Sprite2D
+extends Strike
 ## 벨 때 날아가는 먹 검기 하나. 달리던 속도(push)만큼 더 빨리 나간다. 그림은 공방에서 만든 먹 검기(4×4칸, 왼쪽으로 나아감)이고, 날아가며 마른다.
 
 const SPEED := 640.0
@@ -12,7 +12,6 @@ const SHED_EVERY := 24.0
 var ink: InkMarks
 
 var _flight: Tween
-var _aim := Vector2.LEFT
 var _last := Vector2.ZERO
 
 
@@ -26,11 +25,12 @@ func _init() -> void:
 	hide()
 
 
-func fly(from: Vector2, aim: Vector2, push := 0.0) -> void:
+func fly(from: Vector2, toward: Vector2, push := 0.0) -> void:
 	if _flight:
 		_flight.kill()
 	global_position = from
-	_aim = aim
+	aim = toward
+	volley += 1
 	_last = from
 	rotation = aim.angle() - PI
 	frame = 0
@@ -49,4 +49,10 @@ func _process(_delta: float) -> void:
 	if not visible or global_position.distance_to(_last) < SHED_EVERY:
 		return
 	_last = global_position
-	ink.shed(global_position, _aim, scale.y, 1.0 - float(frame) / LAST_FRAME)
+	ink.shed(global_position, aim, scale.y, 1.0 - float(frame) / LAST_FRAME)
+
+
+## 초승달이 지나는 폭 안에 들었는가. 다 마른 끝무렵의 검기는 베지 못한다.
+func touches(at: Vector2, radius: float) -> bool:
+	var near := (at - global_position).rotated(-aim.angle())
+	return frame < LAST_FRAME - 2 and near.x > -62.0 * scale.x - radius and near.x < 30.0 * scale.x + radius and absf(near.y) < 98.0 * scale.y + radius

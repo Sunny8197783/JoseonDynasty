@@ -5,7 +5,7 @@ extends Node2D
 
 const SHEET := preload("res://player/ink.png")
 const CELL := 96.0
-const MOST := 160
+const MOST := 320
 ## 튄 먹이 종이에 박히기까지 걸리는 시간
 const LAND := 0.10
 ## 비스듬히 내려다본 바닥이라 바닥 자국은 위아래로 눌린다.
@@ -75,14 +75,15 @@ func shed(center: Vector2, aim: Vector2, size: float, wet: float) -> void:
 		_mark(kind, from, from + way * randf_range(2.0, 18.0), way.angle(), Vector2.ONE * big, randf_range(0.35, 0.95))
 
 
-## 맞은 곳에서 밀려나는 쪽으로 부채꼴로 뿜는다. 가까이는 굵고 멀리는 가늘고 길다.
-func spray(at: Vector2, push: Vector2) -> void:
-	_mark(DROP, at + push * 8.0, at + push * 30.0, randf() * TAU, Vector2.ONE * 0.62, 2.2)
-	for i in 18:
-		var far := lerpf(0.15, 1.0, (i + randf()) / 18.0)
+## 맞은 곳에서 밀려나는 쪽으로 부채꼴로 뿜는다. 가까이는 굵고 멀리는 가늘고 길다. amount는 먹의 양이다.
+func spray(at: Vector2, push: Vector2, amount := 1.0) -> void:
+	_mark(DROP, at + push * 8.0, at + push * 30.0, randf() * TAU, Vector2.ONE * 0.62 * sqrt(amount), 2.2)
+	var drops := roundi(18.0 * amount)
+	for i in drops:
+		var far := lerpf(0.15, 1.0, (i + randf()) / drops)
 		var way := push.rotated(clampf(randfn(0.0, 0.22), -0.48, 0.48))
 		var size := lerpf(0.52, 0.18, far) * randf_range(0.75, 1.25)
-		_mark(SPURT if randf() < 0.72 else DROP, at, at + way * lerpf(26.0, 150.0, far), way.angle(), Vector2(size * lerpf(1.0, 1.7, far), size), randf_range(1.4, 2.4))
+		_mark(SPURT if randf() < 0.72 else DROP, at, at + way * lerpf(26.0, 150.0, far) * sqrt(amount), way.angle(), Vector2(size * lerpf(1.0, 1.7, far), size), randf_range(1.4, 2.4))
 	for i in 3:                                    # 맞은 쪽으로 되튄 잔 방울
 		var way := -push.rotated(randfn(0.0, 0.5))
 		_mark(SMALL_DROP, at, at + way * randf_range(24.0, 46.0), way.angle(), Vector2.ONE * randf_range(0.16, 0.28), 1.2)
