@@ -62,6 +62,7 @@ func on_spawn(new_data: GhostData, at: Vector2) -> void:
 	_hit_by.clear()
 	_spring = Vector2.ONE
 	_flash = 0.0
+	modulate.a = 1.0
 	_cut_clock = CUT_SECONDS
 	_beat = randf() * TAU
 	_pace = randf_range(0.88, 1.12)
@@ -81,6 +82,14 @@ func chest() -> Vector2:
 ## 닿으면 아픈가
 func dangerous() -> bool:
 	return state == State.DRIFT
+
+
+## 주인공이 맞으며 터져 나온 기운에 밀려난다.
+func shove(push: Vector2) -> void:
+	if state != State.DRIFT:
+		return
+	velocity = push
+	_enter(State.REEL)
 
 
 func can_be_hit() -> bool:

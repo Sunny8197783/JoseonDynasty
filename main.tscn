@@ -1,4 +1,4 @@
-[gd_scene load_steps=21 format=3]
+[gd_scene load_steps=23 format=3]
 
 [ext_resource type="Script" path="res://player/player.gd" id="1"]
 [ext_resource type="Script" path="res://demo.gd" id="2"]
@@ -20,6 +20,8 @@
 [ext_resource type="Script" path="res://enemy/impact.gd" id="20"]
 [ext_resource type="Script" path="res://map/arena.gd" id="21"]
 [ext_resource type="Script" path="res://player/follow_camera.gd" id="22"]
+[ext_resource type="PackedScene" path="res://ui/run.tscn" id="23"]
+[ext_resource type="Script" path="res://player/health.gd" id="24"]
 
 [node name="Main" type="Node2D"]
 y_sort_enabled = true
@@ -31,6 +33,9 @@ script = ExtResource("21")
 position = Vector2(1920, 1200)
 script = ExtResource("1")
 arena = NodePath("../Arena")
+
+[node name="Health" type="Node" parent="Player"]
+script = ExtResource("24")
 
 [node name="Camera" type="Camera2D" parent="Player" node_paths=PackedStringArray("arena")]
 position = Vector2(0, -30)
@@ -127,23 +132,13 @@ player = NodePath("../Player")
 ghosts = NodePath("../Ghosts")
 camera = NodePath("../Player/Camera")
 
-[node name="Hint" type="CanvasLayer" parent="."]
+[node name="Run" parent="." node_paths=PackedStringArray("player", "ghosts", "camera") instance=ExtResource("23")]
+player = NodePath("../Player")
+ghosts = NodePath("../Ghosts")
+camera = NodePath("../Player/Camera")
 
-[node name="Label" type="Label" parent="Hint"]
-anchors_preset = 12
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_top = -52.0
-offset_bottom = -16.0
-theme_override_colors/font_color = Color(0.2, 0.18, 0.17, 0.8)
-theme_override_colors/font_outline_color = Color(0.94, 0.915, 0.86, 0.85)
-theme_override_constants/outline_size = 8
-theme_override_font_sizes/font_size = 20
-text = "이동 WASD·방향키     베기 자동     부적 K·오른쪽 클릭     맞기 L     쓰러지기 O"
-horizontal_alignment = 1
-
-[node name="Demo" type="Node" parent="." node_paths=PackedStringArray("player", "ghosts")]
+[node name="Demo" type="Node" parent="." node_paths=PackedStringArray("player", "ghosts", "run")]
 script = ExtResource("2")
+run = NodePath("../Run")
 player = NodePath("../Player")
 ghosts = NodePath("../Ghosts")

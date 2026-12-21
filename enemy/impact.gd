@@ -10,10 +10,13 @@ const VOICES := 8
 const FROZEN := 0.04
 const HIT_STOP := 0.050
 const KILL_STOP := 0.085
+const HURT_STOP := 0.13
+const FALL_STOP := 0.34
 const REST := 0.30
 ## 화면이 밀리는 거리(픽셀), 되돌아오는 빠르기, 떨리는 빠르기
 const HIT_KICK := 4.0
 const KILL_KICK := 9.0
+const HURT_KICK := 17.0
 const SETTLE := 15.0
 const RATTLE := 62.0
 const SOUND_GAP := 0.045
@@ -36,11 +39,13 @@ func _ready() -> void:
 		var voice := AudioStreamPlayer.new()
 		add_child(voice)
 		_voices.append(voice)
-	var limiter := AudioEffectHardLimiter.new()      # 여럿을 한꺼번에 베어도 소리가 깨지지 않게
-	limiter.ceiling_db = -1.5
-	AudioServer.add_bus_effect(0, limiter)
+	if AudioServer.get_bus_effect_count(0) == 0:
+		var limiter := AudioEffectHardLimiter.new()      # 여럿을 한꺼번에 베어도 소리가 깨지지 않게
+		limiter.ceiling_db = -1.5
+		AudioServer.add_bus_effect(0, limiter)
 	player.slashed.connect(_on_slashed)
 	ghosts.struck.connect(_on_struck)
+	player.hurt.connect(_on_hurt)
 
 
 func _exit_tree() -> void:
@@ -78,10 +83,20 @@ func _on_struck(aim: Vector2, dead: bool) -> void:
 		_play(KILLS if dead else HITS, -6.0 if dead else -8.0)
 
 
-func _play(sounds: Array[AudioStream], volume: float) -> void:
+## 주인공이 맞으면 벨 때보다 크게 멈추고 흔들리고, 소리는 낮고 무겁다.
+func _on_hurt(push: Vector2) -> void:
+	_kick = push * HURT_KICK
+	_since_kick = 0.0
+	_stop = FALL_STOP if player.fallen() else HURT_STOP
+	_rest = REST
+	Engine.time_scale = FROZEN
+	_play(KILLS if player.fallen() else HITS, -4.0, 0.62)
+
+
+func _play(sounds: Array[AudioStream], volume: float, pitch := 1.0) -> void:
 	var voice := _voices[_next]
 	_next = (_next + 1) % VOICES
 	voice.stream = sounds.pick_random()
 	voice.volume_db = volume
-	voice.pitch_scale = randf_range(0.94, 1.07)
+	voice.pitch_scale = randf_range(0.94, 1.07) * pitch
 	voice.play()

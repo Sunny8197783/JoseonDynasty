@@ -10,6 +10,14 @@ const ELBOW := 66.0
 ## 주인공을 둘러싸는 거리와, 주인공이 막 맞았을 때 물러나 있는 거리
 const REACH := 26.0
 const STAND_OFF := 92.0
+## 쓰러진 주인공에게서 물러서는 거리
+const MOURN := 250.0
+## 주인공이 맞을 때 이 안의 귀신들을 밀어낸다. 둘러싸여도 빠져나갈 틈이 생긴다.
+const BURST := 170.0
+const BURST_PUSH := 620.0
+## 주인공 앞을 가린 귀신은 이만큼 옅어진다.
+const THIN := 0.16
+const COVER := Vector2(66, 128)
 ## 화면 밖 이만큼 떨어진 곳에서 나오고, 이보다 멀리 뒤처지면 다시 화면 근처로 옮긴다.
 const BEYOND := 60.0
 const LEFT_BEHIND := 1250.0
@@ -35,6 +43,7 @@ func _ready() -> void:
 	y_sort_enabled = true
 	_until_next = first_after
 	player.seek = nearest
+	player.hurt.connect(_on_player_hurt)
 	var noise := FastNoiseLite.new()
 	noise.frequency = 0.035
 	var blot := NoiseTexture2D.new()
@@ -51,12 +60,14 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	_until_next -= delta
-	if _until_next <= 0.0 and not _idle.is_empty():
+	if _until_next <= 0.0 and not _idle.is_empty() and not player.fallen():
 		_until_next = every
 		call_one()
 	_sort_into_cells()
 	var ground := arena.ground()
 	var reach := STAND_OFF if player.safe() else REACH
+	if player.fallen():
+		reach = MOURN
 	for i in range(_awake.size() - 1, -1, -1):
 		var ghost := _awake[i]
 		_check_strikes(ghost)
@@ -67,9 +78,24 @@ func _physics_process(delta: float) -> void:
 			_awake.remove_at(i)
 			_idle.append(ghost)
 			continue
+		_clear_view(ghost, delta)
 		ghost.position = ghost.position.clamp(ground.position, ground.end)
 		if ghost.position.distance_to(player.position) > LEFT_BEHIND:
 			ghost.position = _outside_view()
+
+
+## 주인공 앞에 선 귀신을 옅게 해서 주인공이 늘 보이게 한다.
+func _clear_view(ghost: Ghost, delta: float) -> void:
+	var gap := ghost.position - player.position
+	var covers := gap.y > 0.0 and gap.y < COVER.y and absf(gap.x) < COVER.x
+	ghost.modulate.a = move_toward(ghost.modulate.a, THIN if covers else 1.0, delta * 5.0)
+
+
+func _on_player_hurt(_push: Vector2) -> void:
+	for ghost in _awake:
+		var gap := ghost.position - player.position
+		if gap.length() < BURST:
+			ghost.shove(gap.normalized() * BURST_PUSH * (1.0 - 0.5 * gap.length() / BURST))
 
 
 ## 가장 가까운 귀신의 자리. 없으면 from 그대로

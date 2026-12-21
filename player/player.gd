@@ -4,6 +4,8 @@ extends CharacterBody2D
 
 ## 베는 순간
 signal slashed
+## 귀신에게 맞은 순간. push는 밀려나는 방향
+signal hurt(push: Vector2)
 
 enum State { FREE, SLASH, THROW, HURT, DOWN }
 
@@ -29,12 +31,7 @@ const RADIUS := 13.0
 const SAFE_SECONDS := 1.1
 ## 밀려날 때 발 끌린 자국을 남기는 간격(픽셀)
 const SKID_EVERY := 11.0
-const KEYS := {
-	&"left": [KEY_A, KEY_LEFT], &"right": [KEY_D, KEY_RIGHT], &"up": [KEY_W, KEY_UP], &"back": [KEY_S, KEY_DOWN],
-	&"throw": [KEY_K], &"hurt": [KEY_L], &"down": [KEY_O],
-}
 const SHADOW := preload("res://player/shadow.png")
-const BUTTONS := {&"throw": MOUSE_BUTTON_RIGHT}
 
 ## 돌아다닐 맵
 @export var arena: Arena
@@ -57,6 +54,7 @@ var _next_wave := 0
 var _skid_from := Vector2.ZERO
 var _safe := 0.0
 
+@onready var health: Health = $Health
 @onready var _body: NinjaBody = $Body
 @onready var _ribbons: Array[Ribbon] = [$RibbonA, $RibbonB]
 @onready var _flash: IaiFlash = $Body/Lean/Flash
@@ -67,7 +65,7 @@ var _safe := 0.0
 
 func _ready() -> void:
 	motion_mode = MOTION_MODE_FLOATING
-	_register_keys()
+	Controls.register()
 	_body.stepped.connect(_leave_footprint)
 	for ribbon in _ribbons:
 		ribbon.reset(_body.knot())
@@ -103,13 +101,13 @@ func _physics_process(delta: float) -> void:
 				_state = State.FREE
 				_body.squash(Vector2(1.05, 0.95))
 		State.DOWN:
-			_fall(direction, delta)
+			_fall(delta)
 	move_and_slide()
 	var ground := arena.ground()
 	position = position.clamp(ground.position, ground.end)
 	_body.speed = get_real_velocity().length()
 	# 맞은 뒤 잠깐은 먹이 옅어졌다 짙어졌다 한다.
-	_body.modulate.a = 1.0 if _safe <= 0.0 or _state == State.HURT else 0.72 + 0.28 * cos(_safe * 28.0)
+	_body.modulate.a = 1.0 if _safe <= 0.0 or _state in [State.HURT, State.DOWN] else 0.82 + 0.18 * cos(_safe * 28.0)
 	_choose_pose()
 
 
@@ -126,12 +124,7 @@ func _read_actions(direction: Vector2) -> void:
 		return
 	if Input.is_action_just_pressed(&"throw"):
 		_throw_asked = THROW_MEMORY
-	if Input.is_action_just_pressed(&"down"):
-		_enter(State.DOWN)
-		velocity = Vector2(_back() * 270.0, 0.0)
-	elif Input.is_action_just_pressed(&"hurt"):
-		_take_hit(Vector2(_back(), 0.0))
-	elif _throw_asked > 0.0 and _can_throw():
+	if _throw_asked > 0.0 and _can_throw():
 		_throw()
 
 
@@ -196,7 +189,7 @@ func _throw() -> void:
 	_talisman.fly(global_position + Vector2(-_back() * 48.0, -60.0), -_back())
 
 
-func _fall(direction: Vector2, delta: float) -> void:
+func _fall(delta: float) -> void:
 	velocity = velocity.move_toward(Vector2.ZERO, 1300.0 * delta)
 	if _clock < 0.30:
 		# 뒤로 떠올랐다가 떨어진다.
@@ -207,14 +200,16 @@ func _fall(direction: Vector2, delta: float) -> void:
 		_body.take(&"down")
 		_body.squash(Vector2(1.18, 0.72))
 		ink.thud(global_position + Vector2(0, -4), Vector2(46.0, 12.0))
-	elif _clock > 0.8 and direction:
-		_state = State.FREE
-		_body.squash(Vector2(0.85, 1.15))
 
 
 ## 막 맞아서 잠깐 다시 맞지 않는 동안인가
 func safe() -> bool:
 	return _safe > 0.0
+
+
+## 쓰러졌는가
+func fallen() -> bool:
+	return _state == State.DOWN
 
 
 ## 귀신이 닿았다. 닿은 쪽을 보며 반대로 밀려난다.
@@ -229,12 +224,14 @@ func touched(from: Vector2) -> void:
 
 ## 맞는다. push는 밀려나는 방향이고, 먹도 그쪽으로 뿜어 나간다.
 func _take_hit(push: Vector2) -> void:
-	_enter(State.HURT)
+	health.lose()
+	_enter(State.HURT if health.left > 0 else State.DOWN)
 	_safe = SAFE_SECONDS
 	velocity = push * KNOCKBACK
 	_skid_from = global_position
 	_body.squash(Vector2(0.9, 1.08), 0.22)
-	ink.spray(global_position + Vector2(0, -38), push)
+	ink.spray(global_position + Vector2(0, -38), push, 1.0 if health.left > 0 else 1.7)
+	hurt.emit(push)
 
 
 ## 밀려나는 동안 두 발이 바닥에 끌린 자국
@@ -282,16 +279,3 @@ func _enter(state: State) -> void:
 ## 등 쪽 방향(+1 = 오른쪽)
 func _back() -> float:
 	return -1.0 if _body.faces_right() else 1.0
-
-
-func _register_keys() -> void:
-	for action: StringName in KEYS:
-		InputMap.add_action(action)
-		for key: Key in KEYS[action]:
-			var event := InputEventKey.new()
-			event.physical_keycode = key
-			InputMap.action_add_event(action, event)
-		if BUTTONS.has(action):
-			var click := InputEventMouseButton.new()
-			click.button_index = BUTTONS[action]
-			InputMap.action_add_event(action, click)
