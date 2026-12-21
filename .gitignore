@@ -1,0 +1,5 @@
+.godot/
+art_source/motions/
+art_source/_*
+art_source/engine.log
+__pycache__/
