@@ -74,3 +74,8 @@ GROW = HERE.parent / "growth" / "sound"
 save("pick", mix((fade(load("chime_single_03", 1.5), 0.10), 1.0, 0), (fade(band(load("paper_rustle_02"), 1500, 8000), 0.03), 0.18, 0)), 0.42, GROW)
 save("open", mix((fade(load("gong_small_clear", 1.12), 0.55), 0.85, 0), (fade(band(load("paper_rustle_05"), 700, 8000), 0.16), 0.55, 0.03), (fade(load("chime_single_02"), 0.5), 0.35, 0.05)), 1.6, GROW)
 save("take", mix((fade(load("drum_hits_low_01", 1.1), 0.14), 1.0, 0), (fade(load("chime_single_04", 1.12), 0.4), 0.45, 0.02), (fade(band(load("paper_rustle_07"), 900, 8000), 0.07), 0.4, 0)), 1.0, GROW)
+
+# 밤(night/sound). 귀신 떼가 오면 북이 점점 빨리 울리고, 새벽에는 큰 종이 한 번 울린다(조선에서 새벽을 알리던 종)
+NIGHT = HERE.parent / "night" / "sound"
+save("drum", mix(*[(fade(load(f"drum_hits_low_0{1 + i % 5}", 0.82), 0.22), 0.55 + 0.09 * i, late) for i, late in enumerate((0, 0.42, 0.76, 1.02, 1.22))]), 1.9, NIGHT)
+save("bell", mix((fade(load("korean_bell_00", 0.8), 2.2, 0.002), 1.0, 0), (fade(load("gong_small_clear", 0.6), 1.4), 0.35, 0)), 5.0, NIGHT)
