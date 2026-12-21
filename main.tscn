@@ -1,0 +1,122 @@
+[gd_scene load_steps=15 format=3]
+
+[ext_resource type="Script" path="res://player/player.gd" id="1"]
+[ext_resource type="Script" path="res://demo.gd" id="2"]
+[ext_resource type="Script" path="res://player/ninja_body.gd" id="3"]
+[ext_resource type="Script" path="res://player/ribbon.gd" id="4"]
+[ext_resource type="Script" path="res://player/talisman.gd" id="6"]
+[ext_resource type="Texture2D" path="res://player/idle.png" id="7"]
+[ext_resource type="Texture2D" path="res://player/thigh.png" id="8"]
+[ext_resource type="Texture2D" path="res://player/shin.png" id="9"]
+[ext_resource type="Texture2D" path="res://player/foot.png" id="10"]
+[ext_resource type="Texture2D" path="res://player/sheathed.png" id="11"]
+[ext_resource type="Texture2D" path="res://player/talisman.png" id="12"]
+[ext_resource type="Script" path="res://player/iai_flash.gd" id="13"]
+[ext_resource type="Texture2D" path="res://player/iai.png" id="14"]
+[ext_resource type="Texture2D" path="res://player/glint.png" id="15"]
+
+[node name="Main" type="Node2D"]
+
+[node name="Paper" type="CanvasLayer" parent="."]
+layer = -1
+
+[node name="Color" type="ColorRect" parent="Paper"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.93, 0.905, 0.85, 1)
+
+[node name="Player" type="CharacterBody2D" parent="."]
+position = Vector2(640, 420)
+script = ExtResource("1")
+
+[node name="RibbonA" type="Node2D" parent="Player"]
+script = ExtResource("4")
+phase = 0.0
+width = 8.0
+segment = 6.5
+
+[node name="RibbonB" type="Node2D" parent="Player"]
+script = ExtResource("4")
+phase = 2.1
+width = 6.5
+segment = 5.0
+
+[node name="Body" type="Node2D" parent="Player"]
+scale = Vector2(0.66, 0.66)
+script = ExtResource("3")
+
+[node name="Lean" type="Node2D" parent="Player/Body"]
+
+[node name="Sword" type="Sprite2D" parent="Player/Body/Lean"]
+texture = ExtResource("11")
+centered = false
+
+[node name="FarFoot" type="Sprite2D" parent="Player/Body/Lean"]
+texture = ExtResource("10")
+centered = false
+offset = Vector2(-38.4, -32)
+
+[node name="FarShin" type="Sprite2D" parent="Player/Body/Lean"]
+texture = ExtResource("9")
+centered = false
+offset = Vector2(-38.4, -32)
+
+[node name="FarThigh" type="Sprite2D" parent="Player/Body/Lean"]
+texture = ExtResource("8")
+centered = false
+offset = Vector2(-38.4, -32)
+
+[node name="NearFoot" type="Sprite2D" parent="Player/Body/Lean"]
+texture = ExtResource("10")
+centered = false
+offset = Vector2(-38.4, -32)
+
+[node name="NearShin" type="Sprite2D" parent="Player/Body/Lean"]
+texture = ExtResource("9")
+centered = false
+offset = Vector2(-38.4, -32)
+
+[node name="NearThigh" type="Sprite2D" parent="Player/Body/Lean"]
+texture = ExtResource("8")
+centered = false
+offset = Vector2(-38.4, -32)
+
+[node name="Picture" type="Sprite2D" parent="Player/Body/Lean"]
+texture = ExtResource("7")
+centered = false
+
+[node name="Flash" type="Node2D" parent="Player/Body/Lean"]
+z_index = 2
+script = ExtResource("13")
+
+[node name="Line" type="Sprite2D" parent="Player/Body/Lean/Flash"]
+position = Vector2(-20, -92)
+texture = ExtResource("14")
+
+[node name="Glint" type="Sprite2D" parent="Player/Body/Lean/Flash"]
+position = Vector2(-14, -84)
+texture = ExtResource("15")
+
+[node name="Talisman" type="Sprite2D" parent="Player"]
+z_index = 1
+scale = Vector2(0.42, 0.42)
+texture = ExtResource("12")
+script = ExtResource("6")
+
+[node name="Hint" type="CanvasLayer" parent="."]
+
+[node name="Label" type="Label" parent="Hint"]
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -52.0
+offset_bottom = -16.0
+theme_override_colors/font_color = Color(0.2, 0.18, 0.17, 0.8)
+theme_override_font_sizes/font_size = 20
+text = "이동 WASD·방향키     베기 자동     부적 K·오른쪽 클릭     맞기 L     쓰러지기 O"
+horizontal_alignment = 1
+
+[node name="Demo" type="Node" parent="."]
+script = ExtResource("2")
