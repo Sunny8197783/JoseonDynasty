@@ -20,7 +20,7 @@ const SOUND_GAP := 0.045
 
 @export var player: Player
 @export var ghosts: GhostPack
-@export var paper: CanvasLayer
+@export var camera: Camera2D
 
 var _stop := 0.0
 var _rest := 0.0
@@ -36,6 +36,9 @@ func _ready() -> void:
 		var voice := AudioStreamPlayer.new()
 		add_child(voice)
 		_voices.append(voice)
+	var limiter := AudioEffectHardLimiter.new()      # 여럿을 한꺼번에 베어도 소리가 깨지지 않게
+	limiter.ceiling_db = -1.5
+	AudioServer.add_bus_effect(0, limiter)
 	player.slashed.connect(_on_slashed)
 	ghosts.struck.connect(_on_struck)
 
@@ -54,8 +57,7 @@ func _process(delta: float) -> void:
 		if _stop <= 0.0:
 			Engine.time_scale = 1.0
 	var push := (_kick * exp(-_since_kick * SETTLE) * cos(_since_kick * RATTLE)).round()
-	get_viewport().canvas_transform = Transform2D(0.0, push)
-	paper.offset = push
+	camera.offset = -push
 
 
 func _on_slashed() -> void:

@@ -36,6 +36,9 @@ const KEYS := {
 const SHADOW := preload("res://player/shadow.png")
 const BUTTONS := {&"throw": MOUSE_BUTTON_RIGHT}
 
+## 돌아다닐 맵
+@export var arena: Arena
+
 ## 지금 귀신을 벨 수 있는 것들(검기와 부적)
 var strikes: Array[Strike] = []
 
@@ -102,7 +105,8 @@ func _physics_process(delta: float) -> void:
 		State.DOWN:
 			_fall(direction, delta)
 	move_and_slide()
-	position = position.clamp(Vector2(60, 130), get_viewport_rect().size - Vector2(60, 70))
+	var ground := arena.ground()
+	position = position.clamp(ground.position, ground.end)
 	_body.speed = get_real_velocity().length()
 	# 맞은 뒤 잠깐은 먹이 옅어졌다 짙어졌다 한다.
 	_body.modulate.a = 1.0 if _safe <= 0.0 or _state == State.HURT else 0.72 + 0.28 * cos(_safe * 28.0)

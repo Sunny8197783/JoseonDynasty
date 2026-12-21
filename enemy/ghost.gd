@@ -137,6 +137,7 @@ func dead() -> bool:
 func _enter(new_state: State) -> void:
 	state = new_state
 	_clock = 0.0
+	queue_redraw()
 	_picture.texture = data.reel if state in [State.REEL, State.FADE] else data.drift
 
 
@@ -168,7 +169,8 @@ func _show_body(delta: float) -> void:
 	_look.set_shader_parameter(&"slide", apart)
 	_look.set_shader_parameter(&"line", Vector2(line.x * signf(_turn), line.y))
 	_look.set_shader_parameter(&"gone", clampf(gone, 0.0, 1.0))
-	queue_redraw()
+	if state in [State.RISE, State.FADE]:
+		queue_redraw()
 
 
 ## 몸을 가로지르는 칼자국. 순식간에 그어지고 실처럼 가늘어진다.

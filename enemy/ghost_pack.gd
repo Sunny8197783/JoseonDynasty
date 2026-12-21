@@ -10,10 +10,15 @@ const ELBOW := 66.0
 ## 주인공을 둘러싸는 거리와, 주인공이 막 맞았을 때 물러나 있는 거리
 const REACH := 26.0
 const STAND_OFF := 92.0
+## 화면 밖 이만큼 떨어진 곳에서 나오고, 이보다 멀리 뒤처지면 다시 화면 근처로 옮긴다.
+const BEYOND := 60.0
+const LEFT_BEHIND := 1250.0
 
 @export var player: Player
 @export var kind: GhostData
-@export var most := 14
+@export var arena: Arena
+@export var camera: FollowCamera
+@export var most := 200
 @export var first_after := 1.6
 @export var every := 1.1
 
@@ -22,6 +27,7 @@ var felled := 0
 
 var _idle: Array[Ghost] = []
 var _awake: Array[Ghost] = []
+var _cells: Dictionary[Vector2i, Array] = {}
 var _until_next := 0.0
 
 
@@ -47,7 +53,9 @@ func _physics_process(delta: float) -> void:
 	_until_next -= delta
 	if _until_next <= 0.0 and not _idle.is_empty():
 		_until_next = every
-		_call_one()
+		call_one()
+	_sort_into_cells()
+	var ground := arena.ground()
 	var reach := STAND_OFF if player.safe() else REACH
 	for i in range(_awake.size() - 1, -1, -1):
 		var ghost := _awake[i]
@@ -58,6 +66,10 @@ func _physics_process(delta: float) -> void:
 			ghost.on_despawn()
 			_awake.remove_at(i)
 			_idle.append(ghost)
+			continue
+		ghost.position = ghost.position.clamp(ground.position, ground.end)
+		if ghost.position.distance_to(player.position) > LEFT_BEHIND:
+			ghost.position = _outside_view()
 
 
 ## 가장 가까운 귀신의 자리. 없으면 from 그대로
@@ -69,23 +81,30 @@ func nearest(from: Vector2) -> Vector2:
 	return best
 
 
-func _call_one() -> void:
+func call_one() -> void:
+	if _idle.is_empty():
+		return
 	var ghost: Ghost = _idle.pop_back()
 	_awake.append(ghost)
-	ghost.on_spawn(kind, _edge())
+	ghost.on_spawn(kind, _outside_view())
 
 
-## 화면 가장자리의 한 점. 주인공 코앞에서는 나오지 않는다.
-func _edge() -> Vector2:
-	var view := get_viewport_rect().size
-	var at := Vector2.ZERO
-	for i in 8:
-		at = Vector2(randf_range(60.0, view.x - 60.0), 110.0 if randf() < 0.5 else view.y - 40.0)
-		if randf() < 0.6:
-			at = Vector2(40.0 if randf() < 0.5 else view.x - 40.0, randf_range(130.0, view.y - 60.0))
-		if at.distance_to(player.global_position) > 260.0:
-			break
-	return at
+## 화면 바로 바깥의 한 점. 맵 끝에 몰려 있으면 종이가 남은 쪽에서만 나온다.
+func _outside_view() -> Vector2:
+	var ring := camera.seen().grow(BEYOND)
+	var ground := arena.ground()
+	var around := (ring.size.x + ring.size.y) * 2.0
+	for i in 24:
+		var along := randf() * around
+		var at := ring.position
+		if along < ring.size.x * 2.0:
+			at += Vector2(fmod(along, ring.size.x), 0.0 if along < ring.size.x else ring.size.y)
+		else:
+			along -= ring.size.x * 2.0
+			at += Vector2(0.0 if along < ring.size.y else ring.size.x, fmod(along, ring.size.y))
+		if ground.has_point(at):
+			return at
+	return ground.get_center()
 
 
 func _check_strikes(ghost: Ghost) -> void:
@@ -96,12 +115,34 @@ func _check_strikes(ghost: Ghost) -> void:
 			struck.emit(strike.aim, ghost.dead())
 
 
+## 귀신들을 바둑판 칸에 나눠 담는다. 수백 마리라도 이웃 칸만 보면 된다.
+func _sort_into_cells() -> void:
+	_cells.clear()
+	for ghost in _awake:
+		var cell := Vector2i((ghost.position / ELBOW).floor())
+		if not _cells.has(cell):
+			_cells[cell] = []
+		_cells[cell].append(ghost)
+
+
 ## 옆 귀신과 겹치지 않게 벌어지는 방향
 func _room(ghost: Ghost) -> Vector2:
 	var push := Vector2.ZERO
-	for other in _awake:
-		var gap := ghost.global_position - other.global_position
-		var far := gap.length()
-		if other != ghost and far < ELBOW:
-			push += (gap / far if far > 0.1 else Vector2.from_angle(randf() * TAU)) * (1.0 - far / ELBOW)
+	var here := Vector2i((ghost.position / ELBOW).floor())
+	for x in range(here.x - 1, here.x + 2):
+		for y in range(here.y - 1, here.y + 2):
+			for other: Ghost in _cells.get(Vector2i(x, y), []):
+				var gap := ghost.position - other.position
+				var far := gap.length()
+				if other != ghost and far < ELBOW:
+					push += (gap / far if far > 0.1 else Vector2.from_angle(randf() * TAU)) * (1.0 - far / ELBOW)
 	return push
+
+
+## 지금 나와 있는 귀신 수
+func count() -> int:
+	return _awake.size()
+
+
+func full() -> bool:
+	return _idle.is_empty()

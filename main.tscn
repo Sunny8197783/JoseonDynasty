@@ -1,4 +1,4 @@
-[gd_scene load_steps=20 format=3]
+[gd_scene load_steps=21 format=3]
 
 [ext_resource type="Script" path="res://player/player.gd" id="1"]
 [ext_resource type="Script" path="res://demo.gd" id="2"]
@@ -14,32 +14,28 @@
 [ext_resource type="Script" path="res://player/iai_flash.gd" id="13"]
 [ext_resource type="Texture2D" path="res://player/iai.png" id="14"]
 [ext_resource type="Texture2D" path="res://player/glint.png" id="15"]
-[ext_resource type="Texture2D" path="res://player/paper.png" id="16"]
 [ext_resource type="Script" path="res://player/ink_marks.gd" id="17"]
 [ext_resource type="Script" path="res://enemy/ghost_pack.gd" id="18"]
 [ext_resource type="Resource" path="res://enemy/dalgyal.tres" id="19"]
 [ext_resource type="Script" path="res://enemy/impact.gd" id="20"]
+[ext_resource type="Script" path="res://map/arena.gd" id="21"]
+[ext_resource type="Script" path="res://player/follow_camera.gd" id="22"]
 
 [node name="Main" type="Node2D"]
 y_sort_enabled = true
 
-[node name="Paper" type="CanvasLayer" parent="."]
-layer = -1
+[node name="Arena" type="Node2D" parent="."]
+script = ExtResource("21")
 
-[node name="Hanji" type="TextureRect" parent="Paper"]
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = -20.0
-offset_top = -20.0
-offset_right = 20.0
-offset_bottom = 20.0
-texture = ExtResource("16")
-stretch_mode = 1
-
-[node name="Player" type="CharacterBody2D" parent="."]
-position = Vector2(640, 420)
+[node name="Player" type="CharacterBody2D" parent="." node_paths=PackedStringArray("arena")]
+position = Vector2(1920, 1200)
 script = ExtResource("1")
+arena = NodePath("../Arena")
+
+[node name="Camera" type="Camera2D" parent="Player" node_paths=PackedStringArray("arena")]
+position = Vector2(0, -30)
+script = ExtResource("22")
+arena = NodePath("../../Arena")
 
 [node name="Ink" type="Node2D" parent="Player"]
 script = ExtResource("17")
@@ -118,16 +114,18 @@ scale = Vector2(0.28, 0.28)
 texture = ExtResource("12")
 script = ExtResource("6")
 
-[node name="Ghosts" type="Node2D" parent="." node_paths=PackedStringArray("player")]
+[node name="Ghosts" type="Node2D" parent="." node_paths=PackedStringArray("player", "arena", "camera")]
 script = ExtResource("18")
 player = NodePath("../Player")
+arena = NodePath("../Arena")
+camera = NodePath("../Player/Camera")
 kind = ExtResource("19")
 
-[node name="Impact" type="Node" parent="." node_paths=PackedStringArray("player", "ghosts", "paper")]
+[node name="Impact" type="Node" parent="." node_paths=PackedStringArray("player", "ghosts", "camera")]
 script = ExtResource("20")
 player = NodePath("../Player")
 ghosts = NodePath("../Ghosts")
-paper = NodePath("../Paper")
+camera = NodePath("../Player/Camera")
 
 [node name="Hint" type="CanvasLayer" parent="."]
 
@@ -139,6 +137,8 @@ anchor_bottom = 1.0
 offset_top = -52.0
 offset_bottom = -16.0
 theme_override_colors/font_color = Color(0.2, 0.18, 0.17, 0.8)
+theme_override_colors/font_outline_color = Color(0.94, 0.915, 0.86, 0.85)
+theme_override_constants/outline_size = 8
 theme_override_font_sizes/font_size = 20
 text = "이동 WASD·방향키     베기 자동     부적 K·오른쪽 클릭     맞기 L     쓰러지기 O"
 horizontal_alignment = 1
