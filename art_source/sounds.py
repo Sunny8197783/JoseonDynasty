@@ -55,10 +55,10 @@ def mix(*layers):
     return total / np.abs(total).max() * 0.89
 
 
-def save(name, x, seconds):
+def save(name, x, seconds, folder=OUT):
     x = x[:int(seconds * RATE)].copy()
     x[-1300:] *= np.linspace(1, 0, 1300)
-    wavfile.write(OUT / f"{name}.wav", RATE, (x * 32767).astype("int16"))
+    wavfile.write(folder / f"{name}.wav", RATE, (x * 32767).astype("int16"))
 
 
 for i in range(1, 4):
@@ -68,3 +68,9 @@ for i in range(1, 4):
     save(f"hit_{i}", mix((fade(load(f"smack_body_0{i}", 0.92), 0.07), 0.9, 0), (fade(load(f"drum_hits_low_0{i}", 1.25), 0.06), 0.7, 0), (fade(tear, 0.045), 0.55, 0)), 0.30)
     save(f"kill_{i}", mix((fade(load(f"smack_body_0{i + 4}", 0.78), 0.10), 0.9, 0), (fade(load(f"drum_hits_low_0{i + 2}", 0.95), 0.17), 1.0, 0),
                           (fade(band(load(f"paper_tear_a_0{(1, 5, 7)[i - 1]}"), 1200, 9000), 0.13), 0.75, 0.012), (swish(0.22, 1500, 7500, 0.12, rng), 0.35, 0)), 0.60)
+
+# 경험치와 레벨업(growth/sound). 줍는 소리는 맑은 풍경, 카드는 종이 펼치는 소리와 작은 징, 고르기는 북 한 번
+GROW = HERE.parent / "growth" / "sound"
+save("pick", mix((fade(load("chime_single_03", 1.5), 0.10), 1.0, 0), (fade(band(load("paper_rustle_02"), 1500, 8000), 0.03), 0.18, 0)), 0.42, GROW)
+save("open", mix((fade(load("gong_small_clear", 1.12), 0.55), 0.85, 0), (fade(band(load("paper_rustle_05"), 700, 8000), 0.16), 0.55, 0.03), (fade(load("chime_single_02"), 0.5), 0.35, 0.05)), 1.6, GROW)
+save("take", mix((fade(load("drum_hits_low_01", 1.1), 0.14), 1.0, 0), (fade(load("chime_single_04", 1.12), 0.4), 0.45, 0.02), (fade(band(load("paper_rustle_07"), 900, 8000), 0.07), 0.4, 0)), 1.0, GROW)
