@@ -1,6 +1,6 @@
 class_name Run
 extends CanvasLayer
-## 한 판의 처음과 끝, 그리고 화면 표시. 쓰러지면 먹이 덮이고, 아무 때나 바로 다시 시작한다.
+## 한 판의 처음과 끝, 그리고 화면 표시. 쓰러지면 먹이 덮이고, 새벽까지 버티면 해가 뜬다. 어느 쪽이든 바로 다시 시작한다.
 
 ## 쓰러지고 나서 먹이 덮이기까지, 글씨가 나오기까지의 시간
 const VEIL_AFTER := 0.75
@@ -10,6 +10,9 @@ const OFFER := 3
 const SHELTER := 0.9
 ## 조작 안내가 떠 있는 시간
 const HINT_SECONDS := 7.0
+## 새벽이 온 뒤 글씨가 나오기까지, 귀신 떼를 알리는 말이 떠 있는 시간
+const DAWN_WORDS_AFTER := 2.4
+const WARNING_SECONDS := 2.2
 
 ## 조작 안내는 게임을 켜고 첫 판에만 보인다.
 static var _hint_seen := false
@@ -18,9 +21,8 @@ static var _hint_seen := false
 @export var ghosts: GhostPack
 @export var camera: FollowCamera
 @export var growth: Growth
-
-## 이번 판에 버틴 시간(초)
-var seconds := 0.0
+@export var souls: Souls
+@export var night: Night
 
 var _over := false
 var _can_retry := false
@@ -39,7 +41,9 @@ var _shown_felled := -1
 @onready var _cards: Cards = $Cards
 @onready var _hint: Label = $Hint
 @onready var _ending: Control = $Ending
-@onready var _result: Label = $Ending/Result
+@onready var _dawn: Control = $Dawn
+@onready var _sun: TextureRect = $Dawn/Sun
+@onready var _warning: Label = $Hud/Warning
 
 
 func _ready() -> void:
@@ -50,6 +54,9 @@ func _ready() -> void:
 	growth.gained.connect(func(filled: float) -> void: _line.fill(growth.level, filled))
 	growth.leveled.connect(_on_leveled)
 	_cards.chosen.connect(_on_chosen)
+	night.warned.connect(_on_warned)
+	night.dawned.connect(_on_dawned)
+	_warning.modulate.a = 0.0
 	_ending.hide()
 	_hint.visible = not _hint_seen
 	_hint_seen = true
@@ -61,14 +68,13 @@ func _ready() -> void:
 	_veil.open()
 
 
-func _process(delta: float) -> void:
-	if not _over:
-		seconds += delta
-	else:
+func _process(_delta: float) -> void:
+	if _over:
 		_veil.put(_player_on_screen())
-	if int(seconds) != _shown_second:
-		_shown_second = int(seconds)
-		_time.text = "%d:%02d" % [_shown_second / 60, _shown_second % 60]
+	var left := ceili(night.left())
+	if left != _shown_second:
+		_shown_second = left
+		_time.text = "새벽까지  " + _clock(left)
 	if ghosts.felled != _shown_felled:
 		_shown_felled = ghosts.felled
 		_felled.text = str(_shown_felled)
@@ -77,14 +83,16 @@ func _process(delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if _can_retry and event.is_action_pressed(&"again"):
 		_can_retry = false
-		_fade(_ending, 0.0, 0.2)
-		await _veil.shut()
+		_fade(_dawn if night.over else _ending, 0.0, 0.2)
+		await _veil.shut(night.over)
 		get_tree().reload_current_scene()
 
 
 ## 레벨이 올랐다. 싸움을 멈추고 카드를 펼친다.
 func _on_leveled(level: int) -> void:
 	_level.text = "레벨 %d" % level
+	if _over:
+		return
 	_levels_waiting += 1
 	if not get_tree().paused:
 		_open_cards()
@@ -97,6 +105,7 @@ func _open_cards() -> void:
 		return
 	get_tree().paused = true
 	_time.hide()      # 카드 제목과 겹치지 않게
+	_warning.hide()
 	_cards.open(offer, growth.taken)
 
 
@@ -109,6 +118,7 @@ func _on_chosen(upgrade: Upgrade) -> void:
 	if get_tree().paused:      # 카드가 또 펼쳐졌다
 		return
 	_time.show()
+	_warning.show()
 	player.shelter(SHELTER)
 	ghosts.burst()
 
@@ -146,11 +156,46 @@ func _on_emptied() -> void:
 	_fade(_hud, 0.0, 0.5)
 	_fade(_hint, 0.0, 0.3)
 	await get_tree().create_timer(WORDS_AFTER - VEIL_AFTER, true, false, true).timeout
-	_result.text = "버틴 시간  %s        벤 귀신  %d" % [_time.text, ghosts.felled]
-	_ending.modulate.a = 0.0
-	_ending.show()
-	_fade(_ending, 1.0, 0.6)
+	_show(_ending, $Ending/Result, "버틴 시간  %s        " % _clock(int(night.seconds)))
+
+
+## 귀신 떼가 오기 직전에 알린다.
+func _on_warned(words: String) -> void:
+	_warning.text = words
+	_warning.pivot_offset = _warning.size * 0.5
+	_warning.scale = Vector2.ONE * 1.25
+	_warning.modulate.a = 0.0
+	var tween := create_tween()
+	tween.tween_property(_warning, "modulate:a", 1.0, 0.18)
+	tween.parallel().tween_property(_warning, "scale", Vector2.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tween.tween_property(_warning, "modulate:a", 0.0, 0.5).set_delay(WARNING_SECONDS)
+
+
+## 새벽까지 버텼다. 귀신이 스러지고 해가 떠오른다.
+func _on_dawned() -> void:
+	_over = true
+	souls.fade_away()
+	_veil.calm()
+	camera.close_in(2.2)
+	_fade(_hud, 0.0, 0.5)
+	await get_tree().create_timer(DAWN_WORDS_AFTER, true, false, true).timeout
+	var height := _sun.position.y
+	_sun.position.y += 90.0
+	create_tween().tween_property(_sun, "position:y", height, 1.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	_show(_dawn, $Dawn/Result, "")
+
+
+func _show(what: Control, result: Label, first_words: String) -> void:
+	result.text = first_words + "벤 귀신  %d        레벨  %d" % [ghosts.felled, growth.level]
+	what.modulate.a = 0.0
+	what.show()
+	_fade(what, 1.0, 0.6)
 	_can_retry = true
+
+
+func _clock(whole: int) -> String:
+	@warning_ignore("integer_division")
+	return "%d:%02d" % [whole / 60, whole % 60]
 
 
 func _player_on_screen() -> Vector2:

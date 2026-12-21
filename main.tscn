@@ -1,4 +1,4 @@
-[gd_scene load_steps=35 format=3]
+[gd_scene load_steps=39 format=3]
 
 [ext_resource type="Script" path="res://player/player.gd" id="1"]
 [ext_resource type="Script" path="res://demo.gd" id="2"]
@@ -34,6 +34,10 @@
 [ext_resource type="Resource" path="res://growth/talismans.tres" id="44"]
 [ext_resource type="Resource" path="res://growth/fast_feet.tres" id="45"]
 [ext_resource type="Resource" path="res://growth/mend.tres" id="46"]
+[ext_resource type="Script" path="res://night/night.gd" id="50"]
+[ext_resource type="Resource" path="res://night/first_night.tres" id="51"]
+[ext_resource type="AudioStream" path="res://night/sound/drum.wav" id="52"]
+[ext_resource type="AudioStream" path="res://night/sound/bell.wav" id="53"]
 
 [node name="Main" type="Node2D"]
 y_sort_enabled = true
@@ -140,13 +144,28 @@ script = ExtResource("31")
 player = NodePath("../Player")
 choices = Array[ExtResource("33")]([ExtResource("40"), ExtResource("41"), ExtResource("42"), ExtResource("43"), ExtResource("44"), ExtResource("45"), ExtResource("46")])
 
-[node name="Ghosts" type="Node2D" parent="." node_paths=PackedStringArray("player", "arena", "camera", "growth")]
+[node name="Ghosts" type="Node2D" parent="." node_paths=PackedStringArray("player", "arena", "camera")]
 script = ExtResource("18")
 player = NodePath("../Player")
 arena = NodePath("../Arena")
 camera = NodePath("../Player/Camera")
-growth = NodePath("../Growth")
 kind = ExtResource("19")
+
+[node name="Night" type="CanvasModulate" parent="." node_paths=PackedStringArray("player", "ghosts")]
+script = ExtResource("50")
+plan = ExtResource("51")
+player = NodePath("../Player")
+ghosts = NodePath("../Ghosts")
+
+[node name="Drum" type="AudioStreamPlayer" parent="Night"]
+process_mode = 3
+stream = ExtResource("52")
+volume_db = -5.0
+
+[node name="Bell" type="AudioStreamPlayer" parent="Night"]
+process_mode = 3
+stream = ExtResource("53")
+volume_db = -4.0
 
 [node name="Souls" type="Node2D" parent="." node_paths=PackedStringArray("player", "ghosts", "growth")]
 script = ExtResource("32")
@@ -165,11 +184,13 @@ player = NodePath("../Player")
 ghosts = NodePath("../Ghosts")
 camera = NodePath("../Player/Camera")
 
-[node name="Run" parent="." node_paths=PackedStringArray("player", "ghosts", "camera", "growth") instance=ExtResource("23")]
+[node name="Run" parent="." node_paths=PackedStringArray("player", "ghosts", "camera", "growth", "souls", "night") instance=ExtResource("23")]
 player = NodePath("../Player")
 ghosts = NodePath("../Ghosts")
 camera = NodePath("../Player/Camera")
 growth = NodePath("../Growth")
+souls = NodePath("../Souls")
+night = NodePath("../Night")
 
 [node name="Demo" type="Node" parent="." node_paths=PackedStringArray("player", "ghosts", "run", "souls")]
 script = ExtResource("2")

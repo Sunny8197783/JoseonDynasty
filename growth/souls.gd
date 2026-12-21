@@ -5,6 +5,9 @@ extends Node2D
 const PICTURE := preload("res://growth/soul.png")
 const MOST := 300
 const SIZE := 44.0
+## 값이 큰 넋불은 크게 보인다. 이 값이 보통 크기다.
+const USUAL_WORTH := 0.5
+const BIGGEST := 2.1
 ## 이 안에 들면 주인공에게 빨려 온다. 닿으면 얻는다.
 const PULL := 150.0
 const TOUCH := 22.0
@@ -44,6 +47,12 @@ func drop(at: Vector2, worth: float) -> void:
 	_worths.append(worth)
 	_ages.append(0.0)
 	_speeds.append(INF)
+
+
+## 새벽이 왔다. 남은 넋불도 스러진다.
+func fade_away() -> void:
+	set_physics_process(false)
+	create_tween().tween_property(self, "modulate:a", 0.0, 1.2)
 
 
 ## 가장 가까운 넋불의 자리. 없으면 from 그대로
@@ -103,7 +112,8 @@ func _draw() -> void:
 	for i in _spots.size():
 		var grown := ease(clampf(_ages[i] / APPEAR, 0.0, 1.0), 0.4)
 		var beat := _ages[i] * 5.0
-		var size := SIZE * grown * Vector2(1.0 + 0.06 * sin(beat * 1.3), 1.0 + 0.10 * sin(beat))
+		var big := minf(pow(_worths[i] / USUAL_WORTH, 0.33), BIGGEST)
+		var size := SIZE * big * grown * Vector2(1.0 + 0.06 * sin(beat * 1.3), 1.0 + 0.10 * sin(beat))
 		var at := _spots[i] + Vector2(0, -14.0 - 3.0 * sin(beat * 0.6))
 		draw_set_transform_matrix(Transform2D(Vector2.RIGHT, Vector2(0.16 * sin(beat * 0.8), 1.0), at))      # 불꽃 끝이 흔들린다
 		draw_texture_rect(PICTURE, Rect2(-size.x * 0.5, -size.y * 0.75, size.x, size.y), false)

@@ -10,7 +10,7 @@ signal leveled(level: int)
 @export var choices: Array[Upgrade] = []
 ## 첫 레벨업에 드는 경험치와, 레벨마다 더 드는 양
 @export var first_need := 2.0
-@export var more_each := 1.0
+@export var more_each := 2.2
 
 var level := 1
 ## 강화마다 고른 횟수

@@ -65,8 +65,10 @@ func close_around() -> void:
 	_move(1000.0, AROUND_FALLEN, 1.3, Tween.EASE_OUT)
 
 
-func shut() -> Signal:
-	_move(AROUND_FALLEN, CLOSED, 0.35, Tween.EASE_IN)
+## 판을 닫는다. 쓰러진 뒤면 남은 빈자리부터, 새벽을 본 뒤면 화면 끝부터 덮는다.
+func shut(from_open := false) -> Signal:
+	_set_edge(18.0, 1.0)
+	_move(OPEN if from_open else AROUND_FALLEN, CLOSED, 0.35, Tween.EASE_IN)
 	return _tween.finished
 
 

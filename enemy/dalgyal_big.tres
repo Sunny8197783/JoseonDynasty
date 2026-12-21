@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="GhostData" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://enemy/ghost_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://enemy/dalgyal_drift.png" id="2"]
+[ext_resource type="Texture2D" path="res://enemy/dalgyal_reel.png" id="3"]
+
+[resource]
+script = ExtResource("1")
+title = "큰 달걀귀신"
+health = 130.0
+speed = 118.0
+touch_damage = 2.0
+experience = 6.0
+weight = 6.0
+radius = 32.0
+picture_scale = 0.68
+drift = ExtResource("2")
+reel = ExtResource("3")

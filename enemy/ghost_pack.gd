@@ -23,26 +23,33 @@ const COVER := Vector2(66, 128)
 ## 화면 밖 이만큼 떨어진 곳에서 나오고, 이보다 멀리 뒤처지면 다시 화면 근처로 옮긴다.
 const BEYOND := 60.0
 const LEFT_BEHIND := 1250.0
+## 떼로 올 때 한 줄에 서는 수와 줄 사이 거리
+const RANK := 12
+const RANK_GAP := 70.0
+## 새벽에 해 뜨는 쪽(오른쪽)부터 차례로 스러지는 시간
+const SCATTER_SECONDS := 1.3
 
 @export var player: Player
 @export var kind: GhostData
 @export var arena: Arena
 @export var camera: FollowCamera
-@export var most := 200
+## 미리 만들어 두는 수. 가장 깊은 밤의 수(crowd)에 떼까지 한꺼번에 와도 모자라지 않게 넉넉히 둔다.
+@export var most := 240
 @export var first_after := 1.6
-@export var every := 1.1
-## 레벨이 오를 때마다 나오는 간격에 곱하는 값과 가장 짧은 간격
-@export var hurry := 0.88
-@export var every_least := 0.22
-@export var growth: Growth
 
 ## 지금까지 벤 귀신 수
 var felled := 0
+## 나오는 간격(초), 한꺼번에 나와 있을 수, 체력과 빠르기의 배수. 밤(Night)이 시간에 따라 바꾼다.
+var every := 1.1
+var crowd := 200
+var toughness := 1.0
+var haste := 1.0
 
 var _idle: Array[Ghost] = []
 var _awake: Array[Ghost] = []
 var _cells: Dictionary[Vector2i, Array] = {}
 var _until_next := 0.0
+var _gone := false
 
 
 func _ready() -> void:
@@ -50,7 +57,6 @@ func _ready() -> void:
 	_until_next = first_after
 	player.seek = nearest
 	player.arsenal.seek_many = nearest_many
-	growth.leveled.connect(func(_level: int) -> void: every = maxf(every * hurry, every_least))
 	player.hurt.connect(_on_player_hurt)
 	var noise := FastNoiseLite.new()
 	noise.frequency = 0.035
@@ -68,9 +74,10 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	_until_next -= delta
-	if _until_next <= 0.0 and not _idle.is_empty() and not player.fallen():
+	if _until_next <= 0.0 and not player.fallen() and not _gone:
 		_until_next = every
-		call_one()
+		if _awake.size() < crowd:
+			call_one()
 	_sort_into_cells()
 	var ground := arena.ground()
 	var reach := STAND_OFF if player.safe() else REACH
@@ -95,7 +102,8 @@ func _physics_process(delta: float) -> void:
 ## 주인공 앞에 선 귀신을 옅게 해서 주인공이 늘 보이게 한다.
 func _clear_view(ghost: Ghost, delta: float) -> void:
 	var gap := ghost.position - player.position
-	var covers := gap.y > 0.0 and gap.y < COVER.y and absf(gap.x) < COVER.x
+	var cover := COVER * ghost.size()
+	var covers := gap.y > 0.0 and gap.y < cover.y and absf(gap.x) < cover.x
 	ghost.modulate.a = move_toward(ghost.modulate.a, THIN if covers else 1.0, delta * 5.0)
 
 
@@ -132,11 +140,46 @@ func nearest_many(from: Vector2, count: int, reach: float) -> Array[Vector2]:
 
 
 func call_one() -> void:
-	if _idle.is_empty():
+	_call(kind, _outside_view())
+
+
+## 떼로 부른다. sides가 1이면 한쪽, 2면 마주 보는 양쪽, 4면 사방에서 줄지어 온다.
+func call_many(which: GhostData, count: int, sides: int) -> void:
+	var first := randi() % 4
+	var step := 2 if sides == 2 else 1
+	var ring := camera.seen().grow(BEYOND)
+	if sides == 1:      # 종이가 끝난 쪽에서는 떼로 올 수 없다
+		for turn in 4:
+			if arena.ground().has_point(ring.get_center() + Vector2.RIGHT.rotated(PI * 0.5 * first).round() * ring.size * 0.5):
+				break
+			first = (first + 1) % 4
+	var per_side := ceili(float(count) / sides)
+	for i in count:
+		var out := Vector2.RIGHT.rotated(PI * 0.5 * (first + (i % sides) * step)).round()
+		@warning_ignore("integer_division")
+		var place := i / sides
+		@warning_ignore("integer_division")
+		var rank := place / RANK
+		var in_rank := mini(RANK, per_side - rank * RANK)
+		var along := ((place % RANK) + (0.75 if rank % 2 else 0.25)) / in_rank - 0.5 if count > sides else randf_range(-0.35, 0.35)
+		var at := ring.get_center() + out * (ring.size * 0.5 + Vector2.ONE * rank * RANK_GAP) + out.orthogonal() * ring.size * along
+		_call(which, at if arena.ground().has_point(at) else _outside_view())
+
+
+## 새벽이 왔다. 해 뜨는 쪽부터 차례로 스러지고 더는 나오지 않는다.
+func scatter() -> void:
+	_gone = true
+	var view := camera.seen()
+	for ghost in _awake:
+		ghost.leave(clampf((view.end.x - ghost.position.x) / view.size.x, 0.0, 1.0) * SCATTER_SECONDS)
+
+
+func _call(which: GhostData, at: Vector2) -> void:
+	if _idle.is_empty() or _gone:
 		return
 	var ghost: Ghost = _idle.pop_back()
 	_awake.append(ghost)
-	ghost.on_spawn(kind, _outside_view())
+	ghost.on_spawn(which, at, toughness, haste)
 
 
 ## 화면 바로 바깥의 한 점. 맵 끝에 몰려 있으면 종이가 남은 쪽에서만 나온다.
