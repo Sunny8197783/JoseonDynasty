@@ -7,12 +7,13 @@ import numpy as np
 from PIL import Image, ImageDraw
 from scipy import ndimage
 
+import brush
+
 HERE = Path(__file__).parent
 OUT = HERE.parent / "player"
 INK, CLOTH, WRAP = (12, 11, 13, 255), (38, 37, 40, 255), (240, 232, 218, 255)
 PAGE, GROUND, SHRINK = 1200, 1050, 0.32     # 종이 한 변, 발이 닿는 높이, 게임용 축소
 STRAW = (222, 196, 152)
-FX = HERE.parents[1] / "ComfyUI/output/studio/20261221_000728_614_effect/flipbook/T_VFX_Effect_Flipbook.png"
 # 이름: (그림, 비율, 종이 가운데에 올 x, 발이 닿는 y, 허리 아래를 자를 선)
 POSES = {
     "idle": ("n_idle_1", 1.00, 520, 935, None),
@@ -118,12 +119,13 @@ def blur_arm(picture):
 def pose(name, source, scale, middle, foot, cut):
     drawing = Image.open(HERE / f"{source}.png").convert("RGB")
     picture = match_hat(cut_out(grip_scabbard(drawing) if source == "n_slash_1" else drawing), name)
-    if source == "n_strike_1":
-        picture = blur_arm(picture)
     if cut:
         keep = Image.new("L", (4096, 4096), 0)
         ImageDraw.Draw(keep).polygon([(0, 0), (4096, 0), (4096, cut[-1][1] * 4)] + [(x * 4, y * 4) for x, y in cut[::-1]] + [(0, cut[0][1] * 4)], fill=255)
         picture.putalpha(Image.fromarray(np.minimum(np.asarray(picture)[..., 3], np.asarray(keep.resize((1024, 1024), Image.LANCZOS)))))
+    picture = brush.paint(picture, len(name), 33 / scale)
+    if source == "n_strike_1":
+        picture = blur_arm(picture)
     picture = picture.convert("RGBa").resize((round(1024 * scale),) * 2, Image.LANCZOS).convert("RGBA")
     page = Image.new("RGBA", (PAGE, PAGE))
     page.paste(picture, (round(PAGE / 2 - middle * scale), round(GROUND - foot * scale)))
@@ -139,7 +141,7 @@ def blob(draw, points, color):
             draw.ellipse([(x - r) * 4, (y - r) * 4, (x + r) * 4, (y + r) * 4], fill=color)
 
 
-def limb(name, size, draw_part, strokes=None, seed=1):
+def limb(name, size, draw_part, strokes=None, seed=1, wide=0.0):
     """다리 부품. 위쪽 관절이 (폭/2, 100)에 온다. strokes 안쪽에 마른 붓결을 남긴다."""
     big = Image.new("RGBA", (size[0] * 4, size[1] * 4))
     draw = ImageDraw.Draw(big)
@@ -149,7 +151,8 @@ def limb(name, size, draw_part, strokes=None, seed=1):
         for _ in range(26):
             x, y = rng.uniform(strokes[0], strokes[2]), rng.uniform(strokes[1], strokes[3])
             draw.line([(x * 4, y * 4), ((x + rng.uniform(-9, 9)) * 4, (y + rng.uniform(16, 52)) * 4)], fill=(96, 96, 100, 255), width=rng.randint(3, 11))
-    small(big.resize(size, Image.LANCZOS), name)
+    part = big.resize(size, Image.LANCZOS)
+    small(brush.paint(part, seed, wide) if wide else part, name)
 
 
 for key, value in POSES.items():
@@ -157,17 +160,14 @@ for key, value in POSES.items():
 
 
 def thigh(d):
-    blob(d, [(120, 100, 72), (120, 250, 52)], INK)
-    blob(d, [(120, 100, 62), (120, 250, 42)], CLOTH)
+    blob(d, [(120, 100, 66), (120, 250, 46)], CLOTH)
 
 
 def shin(d):
-    blob(d, [(120, 190, 27), (120, 250, 23)], INK)
-    blob(d, [(120, 190, 18), (120, 250, 14)], WRAP)
+    blob(d, [(120, 190, 21), (120, 250, 17)], WRAP)
     for y in (212, 230, 248):
         d.line([(103 * 4, y * 4), (137 * 4, (y - 7) * 4)], fill=INK, width=12)
-    blob(d, [(120, 100, 52), (123, 176, 43)], INK)
-    blob(d, [(120, 100, 42), (123, 176, 33)], CLOTH)
+    blob(d, [(120, 100, 46), (123, 176, 37)], CLOTH)
 
 
 def foot(d):            # 발목이 (120, 100), 발끝은 왼쪽
@@ -176,13 +176,13 @@ def foot(d):            # 발목이 (120, 100), 발끝은 왼쪽
     blob(d, [(142, 124, 17), (100, 124, 19), (62, 128, 14)], INK)
 
 
-limb("thigh", (240, 360), thigh, (96, 120, 140, 220), 3)
-limb("shin", (240, 360), shin, (100, 85, 136, 150), 5)
-limb("foot", (240, 200), foot)
+limb("thigh", (240, 360), thigh, None, 3, 26)
+limb("shin", (240, 360), shin, None, 5, 23)
+limb("foot", (240, 200), foot, None, 8, 10)
 
 
-small(sheathed().resize((560, 80), Image.LANCZOS), "sheathed")
-small(sheathed(False).resize((560, 80), Image.LANCZOS), "scabbard")
+small(brush.outline(sheathed().resize((560, 80), Image.LANCZOS), 12, 11), "sheathed")
+small(brush.outline(sheathed(False).resize((560, 80), Image.LANCZOS), 12, 11), "scabbard")
 
 
 def arc(d, wide, reach, color, start=8, end=212):
@@ -214,37 +214,4 @@ def star(d):
 
 limb("glint", (200, 200), star)
 
-# 공방의 붓 고리(8×8칸)를 날아가는 먹 검기(4×3칸)로 바꾼다. 왼쪽으로 날아가는 초승달 모양.
-FRAMES = [20, 21, 23, 25, 27, 30, 33, 37, 41, 46, 51, 56]
-CELL, TURN = 256, 45        # 고리에서 가장 굵은 왼쪽 아래를 앞(왼쪽)으로 돌린다
-alpha = np.asarray(Image.open(FX).convert("RGBA"))[..., 3] / 255.0
-OUTER, THICK, SPAN = 108, 46, np.radians(82)      # 바깥 반지름, 가운데 두께, 위아래로 벌어진 각도
-yy, xx = np.mgrid[0:CELL, 0:CELL] - (CELL - 1) / 2
-turn = np.arctan2(yy, -xx)                         # 0 = 앞(왼쪽)
-taper = np.sqrt(np.clip(np.cos(turn / SPAN * np.pi / 2), 0, 1)) * (np.abs(turn) < SPAN)
-depth = (OUTER - np.hypot(xx, yy)) / np.maximum(THICK * taper ** 1.6, 0.5)      # 0 = 바깥 날, 1 = 안쪽
-sheet = np.zeros((CELL * 3, CELL * 4, 4), np.uint8)
-sheet[..., :3] = (14, 12, 15)
-radii = np.arange(40, 128)
-for i, frame in enumerate(FRAMES):
-    ring = alpha[frame // 8 * 256:frame // 8 * 256 + 256, frame % 8 * 256:frame % 8 * 256 + 256]
-    ring = ndimage.gaussian_filter(ring, 0.4)
-    # 붓 고리를 각도별로 펴서 획의 안팎을 찾고, 그 붓결을 초승달 두께에 맞춰 늘려 입힌다.
-    angles = np.linspace(-SPAN, SPAN, 361)
-    ways = np.pi - angles * 0.8 - np.radians(TURN)
-    strip = ndimage.map_coordinates(ring, [127.5 + np.outer(np.sin(ways), radii), 127.5 + np.outer(np.cos(ways), radii)], order=1)
-    inked = strip > 0.12
-    far = np.where(inked.any(1), radii[-1] - np.argmax(inked[:, ::-1], axis=1), np.nan)
-    near = np.where(inked.any(1), radii[0] + np.argmax(inked, axis=1), np.nan)
-    far, near = (ndimage.gaussian_filter1d(np.where(np.isnan(v), np.nanmedian(v), v), 9) for v in (far, near))
-    at = (turn + SPAN) / (2 * SPAN) * 360
-    top = np.interp(at, np.arange(361), far) + 1
-    low = np.interp(at, np.arange(361), near) - 1
-    crescent = ndimage.map_coordinates(strip, [at, top - depth * (top - low) - radii[0]], order=1, mode="constant")
-    crescent = np.clip(crescent * 1.25, 0, 1) * (depth > -0.15) * (depth < 1.1) * np.clip(taper * 6, 0, 1)
-    if i < 4:                                      # 갓 나온 검기는 먹이 흠뻑 묻어 있다
-        crescent = np.maximum(crescent, np.clip(np.minimum(depth * 8, (0.62 - i * 0.12 - depth) * 5), 0, 1) * (taper > 0.05))
-    y, x = i // 4 * CELL, i % 4 * CELL
-    sheet[y:y + CELL, x:x + CELL, 3] = crescent * 255
-Image.fromarray(sheet).save(OUT / "sword_wave.png")
 print("완료")
