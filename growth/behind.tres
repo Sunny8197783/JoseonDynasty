@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="Upgrade" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://growth/upgrade.gd" id="1"]
+[ext_resource type="Texture2D" path="res://growth/behind.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+kind = 3
+title = "뒤로도 베기"
+line = "등 뒤까지 함께 벤다"
+picture = ExtResource("2")
+most = 1
+amount = 1.0
+damage = 0.0

@@ -4,6 +4,8 @@ extends Node
 
 ## 하나 줄었다. left는 남은 수
 signal lost(left: int)
+## 하나 되찾았다.
+signal mended(left: int)
 ## 다 떨어졌다.
 signal emptied
 
@@ -12,6 +14,13 @@ signal emptied
 @export var endless := false
 
 @onready var left := most
+
+
+func mend() -> void:
+	if left <= 0 or left >= most:
+		return
+	left += 1
+	mended.emit(left)
 
 
 func lose() -> void:

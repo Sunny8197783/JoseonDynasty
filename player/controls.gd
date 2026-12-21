@@ -4,6 +4,7 @@ class_name Controls
 const KEYS := {
 	&"left": [KEY_A, KEY_LEFT], &"right": [KEY_D, KEY_RIGHT], &"up": [KEY_W, KEY_UP], &"back": [KEY_S, KEY_DOWN],
 	&"throw": [KEY_K], &"again": [KEY_SPACE, KEY_ENTER, KEY_KP_ENTER],
+	&"choose": [KEY_SPACE, KEY_ENTER, KEY_KP_ENTER],
 }
 const BUTTONS := {&"throw": MOUSE_BUTTON_RIGHT, &"again": MOUSE_BUTTON_LEFT}
 

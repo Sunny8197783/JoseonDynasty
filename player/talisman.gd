@@ -4,6 +4,9 @@ extends Strike
 
 const SPEED := 960.0
 const SECONDS := 0.45
+const REACH := 24.0
+
+var _flight: Tween
 
 
 func _ready() -> void:
@@ -11,20 +14,23 @@ func _ready() -> void:
 	hide()
 
 
-func fly(from: Vector2, side: float) -> void:
+func fly(from: Vector2, toward: Vector2) -> void:
+	if _flight:
+		_flight.kill()
+	var side := 1.0 if toward.x > 0.0 else -1.0
 	global_position = from
-	aim = Vector2(side, 0.0)
+	aim = toward
 	volley += 1
 	flip_h = side > 0.0
 	modulate.a = 1.0
-	rotation = 0.0
+	rotation = toward.angle() if side > 0.0 else toward.angle() - PI
 	show()
-	var flight := create_tween().set_parallel()
-	flight.tween_property(self, ^"global_position:x", from.x + side * SPEED * SECONDS, SECONDS)
-	flight.tween_property(self, ^"rotation", side * 0.35, SECONDS)
-	flight.tween_property(self, ^"modulate:a", 0.0, 0.1).set_delay(SECONDS - 0.1)
-	flight.chain().tween_callback(hide)
+	_flight = create_tween().set_parallel()
+	_flight.tween_property(self, ^"global_position", from + toward * SPEED * SECONDS, SECONDS)
+	_flight.tween_property(self, ^"rotation", rotation + side * 0.35, SECONDS)
+	_flight.tween_property(self, ^"modulate:a", 0.0, 0.1).set_delay(SECONDS - 0.1)
+	_flight.chain().tween_callback(hide)
 
 
 func touches(at: Vector2, radius: float) -> bool:
-	return absf(at.x - global_position.x) < 26.0 + radius and absf(at.y - global_position.y) < 16.0 + radius
+	return at.distance_squared_to(global_position) < (REACH + radius) * (REACH + radius)

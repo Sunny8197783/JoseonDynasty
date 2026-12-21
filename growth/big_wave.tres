@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="Upgrade" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://growth/upgrade.gd" id="1"]
+[ext_resource type="Texture2D" path="res://growth/big_wave.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+kind = 1
+title = "커다란 검기"
+line = "더 넓고 더 세게 벤다"
+picture = ExtResource("2")
+most = 4
+amount = 1.22
+damage = 3.0

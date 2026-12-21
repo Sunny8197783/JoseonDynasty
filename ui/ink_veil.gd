@@ -52,6 +52,14 @@ func wince(last: bool) -> void:
 	_tween.tween_method(_set_hole, LAST_LIFE if last else 1000.0, _rest, 0.1)
 
 
+## 숨을 돌려 귀퉁이의 먹이 걷힌다.
+func calm() -> void:
+	if _rest == OPEN:
+		return
+	_move(_rest, OPEN, 0.8, Tween.EASE_IN)
+	_rest = OPEN
+
+
 func close_around() -> void:
 	_set_edge(18.0, 1.0)
 	_move(1000.0, AROUND_FALLEN, 1.3, Tween.EASE_OUT)

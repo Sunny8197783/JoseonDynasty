@@ -12,6 +12,7 @@ const DRAIN_SECONDS := 0.5
 var _most := 5
 var _left := 5
 var _since_lost := 9.0
+var _since_mended := 9.0
 var _beat := 0.0
 
 
@@ -26,10 +27,16 @@ func lose(left: int) -> void:
 	_since_lost = 0.0
 
 
+func mend(left: int) -> void:
+	_left = left
+	_since_mended = 0.0
+
+
 func _process(delta: float) -> void:
+	_since_mended += delta
 	_since_lost += delta
 	_beat += delta
-	if _since_lost < DRAIN_SECONDS + 0.1 or _left == 1:
+	if minf(_since_lost, _since_mended) < DRAIN_SECONDS + 0.1 or _left == 1:
 		queue_redraw()
 
 
@@ -38,6 +45,8 @@ func _draw() -> void:
 		var swell := 1.0
 		if i == 0 and _left == 1:      # 마지막 하나는 두근거린다
 			swell = 1.0 + 0.10 * pow(maxf(sin(_beat * 6.0), 0.0), 3.0)
+		if i == _left - 1 and _since_mended < DRAIN_SECONDS:      # 되찾은 획이 크게 찍혔다가 자리를 잡는다
+			swell = 1.0 + 0.9 * (1.0 - ease(_since_mended / DRAIN_SECONDS, 0.3))
 		if i < _left:
 			_stroke(i, 0.0, swell, 1.0)
 			continue

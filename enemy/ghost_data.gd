@@ -6,7 +6,7 @@ extends Resource
 @export var health := 12.0
 ## 초당 픽셀. 목록의 속도 ÷ 주인공 속도(4.0) × 270
 @export var speed := 148.0
-## 닿았을 때 주인공이 입는 피해. 아직 주인공 체력이 없어 쓰이지 않는다.
+## 닿았을 때 주인공이 입는 피해. 지금은 무엇에 닿든 목숨 하나를 잃어 쓰이지 않는다.
 @export var touch_damage := 2.0
 @export var experience := 0.5
 ## 몸통 반지름(픽셀)

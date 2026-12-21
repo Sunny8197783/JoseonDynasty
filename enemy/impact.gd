@@ -35,6 +35,7 @@ var _next := 0
 
 
 func _ready() -> void:
+	process_mode = PROCESS_MODE_ALWAYS      # 카드를 고르는 동안에도 멈춘 시간을 되돌리고 소리를 끝까지 낸다
 	for i in VOICES:
 		var voice := AudioStreamPlayer.new()
 		add_child(voice)

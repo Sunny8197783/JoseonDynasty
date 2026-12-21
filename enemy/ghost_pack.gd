@@ -4,6 +4,8 @@ extends Node2D
 
 ## 귀신 하나를 벴다. dead면 그 베기로 쓰러졌다.
 signal struck(aim: Vector2, dead: bool)
+## 귀신 하나가 쓰러졌다. worth는 남기는 경험치
+signal fell(at: Vector2, worth: float)
 
 ## 옆 귀신과 이보다 가까우면 서로 밀어낸다.
 const ELBOW := 66.0
@@ -29,6 +31,10 @@ const LEFT_BEHIND := 1250.0
 @export var most := 200
 @export var first_after := 1.6
 @export var every := 1.1
+## 레벨이 오를 때마다 나오는 간격에 곱하는 값과 가장 짧은 간격
+@export var hurry := 0.88
+@export var every_least := 0.22
+@export var growth: Growth
 
 ## 지금까지 벤 귀신 수
 var felled := 0
@@ -43,6 +49,8 @@ func _ready() -> void:
 	y_sort_enabled = true
 	_until_next = first_after
 	player.seek = nearest
+	player.arsenal.seek_many = nearest_many
+	growth.leveled.connect(func(_level: int) -> void: every = maxf(every * hurry, every_least))
 	player.hurt.connect(_on_player_hurt)
 	var noise := FastNoiseLite.new()
 	noise.frequency = 0.035
@@ -92,6 +100,11 @@ func _clear_view(ghost: Ghost, delta: float) -> void:
 
 
 func _on_player_hurt(_push: Vector2) -> void:
+	burst()
+
+
+## 주인공 둘레의 귀신을 밀어낸다.
+func burst() -> void:
 	for ghost in _awake:
 		var gap := ghost.position - player.position
 		if gap.length() < BURST:
@@ -105,6 +118,17 @@ func nearest(from: Vector2) -> Vector2:
 		if ghost.can_be_hit() and (best == from or from.distance_squared_to(ghost.global_position) < from.distance_squared_to(best)):
 			best = ghost.global_position
 	return best
+
+
+## 가까운 차례로 count마리의 자리. reach보다 멀면 뺀다.
+func nearest_many(from: Vector2, count: int, reach: float) -> Array[Vector2]:
+	var found: Array[Vector2] = []
+	for ghost in _awake:
+		if ghost.can_be_hit() and from.distance_to(ghost.global_position) < reach:
+			found.append(ghost.global_position)
+	found.sort_custom(func(a: Vector2, b: Vector2) -> bool: return from.distance_squared_to(a) < from.distance_squared_to(b))
+	found.resize(mini(found.size(), count))
+	return found
 
 
 func call_one() -> void:
@@ -134,9 +158,11 @@ func _outside_view() -> Vector2:
 
 
 func _check_strikes(ghost: Ghost) -> void:
-	for strike in player.strikes:
+	for strike in player.arsenal.strikes:
 		if strike.visible and strike.touches(ghost.chest(), ghost.data.radius) and ghost.suffer(strike):
-			felled += int(ghost.dead())
+			if ghost.dead():
+				felled += 1
+				fell.emit(ghost.global_position, ghost.data.experience)
 			player.ink.spray(ghost.chest(), strike.aim, 1.4 if ghost.dead() else 0.6)
 			struck.emit(strike.aim, ghost.dead())
 

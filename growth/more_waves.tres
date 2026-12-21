@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="Upgrade" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://growth/upgrade.gd" id="1"]
+[ext_resource type="Texture2D" path="res://growth/more_waves.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+kind = 0
+title = "검기 한 줄기 더"
+line = "한 번에 더 많이 벤다"
+picture = ExtResource("2")
+most = 4
+amount = 1.0
+damage = 0.0

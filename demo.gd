@@ -2,6 +2,7 @@ extends Node
 ## 움직임을 확인할 때 쓰는 자동 조작. "-- demo" 정해진 동작, "-- fight" 귀신과 싸우기,
 ## "-- edges" 맵 네 끝까지 달리기, "-- crowd" 귀신 200마리로 속도 재기,
 ## "-- death" 가만히 맞아 쓰러지고 다시 시작하기("corner"를 더하면 맵 구석에서),
+## "-- grow" 넋불을 줍고 카드를 고르며 자라기, "-- full" 모든 강화를 익히고 200마리와 싸우기,
 ## "-- crowd mortal" 귀신 200마리에게 정말로 닿아 쓰러지기.
 
 const STEPS := [
@@ -13,6 +14,7 @@ const EDGES := [[7.8, [&"left", &"up"]], [3.0, [&"left"]], [15.0, [&"right"]], [
 const FIGHT_SECONDS := 16.0
 const CROWD := 200
 const CROWD_SECONDS := 20.0
+const GROW_SECONDS := 45.0
 ## 처음 몇 초는 불러오느라 느리므로 재지 않는다.
 const WARM_UP := 3.0
 const MOVES: Array[StringName] = [&"left", &"right", &"up", &"back"]
@@ -20,22 +22,36 @@ const MOVES: Array[StringName] = [&"left", &"right", &"up", &"back"]
 @export var player: Player
 @export var ghosts: GhostPack
 @export var run: Run
+@export var souls: Souls
 
 ## 다시 시작한 뒤에도 남는 판 수
 static var _rounds := 0
 
 var _clock := 0.0
 var _crowd := false
+var _seconds := FIGHT_SECONDS
+var _until_choice := 0.0
 var _last_tick := 0
 var _frames := PackedFloat32Array()
 
 
 func _ready() -> void:
 	var asked := OS.get_cmdline_user_args()
-	_crowd = asked.has("crowd")
-	set_physics_process(asked.has("fight") or _crowd)
+	process_mode = PROCESS_MODE_ALWAYS
+	_crowd = asked.has("crowd") or asked.has("full")
+	if _crowd:
+		_seconds = CROWD_SECONDS
+	elif asked.has("grow"):
+		_seconds = GROW_SECONDS
+	set_physics_process(asked.has("fight") or asked.has("grow") or _crowd)
+	run.get_node(^"Cards").chosen.connect(func(upgrade: Upgrade) -> void: print("고름: %s" % upgrade.title))
+	run.growth.leveled.connect(func(level: int) -> void: print("레벨 %d: %.1f초, 처치 %d" % [level, run.seconds, ghosts.felled]))
 	set_process(_crowd)
-	if asked.has("fight") or _crowd:
+	if asked.has("full"):
+		for upgrade in run.growth.choices:
+			for i in upgrade.most:
+				run.growth.learn(upgrade)
+	if asked.has("fight") or asked.has("grow") or _crowd:
 		seed(3)
 	player.health.endless = (_crowd and not asked.has("mortal")) or asked.has("edges")
 	player.health.lost.connect(func(left: int) -> void: print("맞음 %.1f초, 남은 목숨 %d" % [run.seconds, left]))
@@ -85,19 +101,24 @@ func _die_and_retry() -> void:
 	while not run.waiting():
 		await get_tree().process_frame
 	await get_tree().create_timer(2.0).timeout
-	var press := InputEventKey.new()
-	press.physical_keycode = KEY_SPACE
-	press.pressed = true
-	Input.parse_input_event(press)
+	_tap(KEY_SPACE)
 
 
 ## 가까운 귀신에게 다가가다가, 붙으면 돌면서 물러난다.
 func _physics_process(delta: float) -> void:
+	if get_tree().paused:
+		_choose(delta)
+		return
 	_clock += delta
 	var gap := ghosts.nearest(player.global_position) - player.global_position
 	var way := gap.normalized()
 	if gap.length() < 190.0:      # 뱀서류답게 피하면서 벤다. 구석에 몰리지 않게 가운데로도 끌린다.
 		way = (-way + (player.arena.ground().get_center() - player.global_position) / 1400.0 + way.orthogonal() * 0.5).normalized()
+	elif gap == Vector2.ZERO or gap.length() > 260.0:      # 한가하면 넋불을 주우러 간다
+		var soul := souls.nearest(player.global_position) - player.global_position
+		if soul != Vector2.ZERO:
+			gap = soul
+			way = soul.normalized()
 	for action in MOVES:
 		Input.action_release(action)
 	if gap != Vector2.ZERO:
@@ -105,11 +126,50 @@ func _physics_process(delta: float) -> void:
 			Input.action_press(&"right" if way.x > 0.0 else &"left")
 		if absf(way.y) > 0.35:
 			Input.action_press(&"back" if way.y > 0.0 else &"up")
-	if _clock > (CROWD_SECONDS if _crowd else FIGHT_SECONDS):
+	if _clock > _seconds:
 		print("처치 %d, 남은 목숨 %d" % [ghosts.felled, player.health.left])
 		if _crowd:
 			_report()
 		get_tree().quit()
+
+
+## 카드가 펼쳐지면 잠깐 보고 고른다. 한 번은 마우스로 첫 카드를 누르고, 한 번은 오른쪽으로 옮긴 뒤 스페이스를 누른다.
+func _choose(delta: float) -> void:
+	_until_choice -= delta
+	if not run.choosing():
+		_until_choice = 0.7
+	elif _until_choice <= 0.0:
+		_until_choice = 9.0
+		if run.growth.level % 2 == 1:
+			_click(run.get_node(^"Cards/One").get_global_rect().get_center())
+			return
+		for i in randi_range(1, 3):
+			_tap(KEY_D)
+			await get_tree().create_timer(0.18).timeout
+		_tap(KEY_SPACE)
+
+
+func _click(at: Vector2) -> void:
+	var move := InputEventMouseMotion.new()
+	move.position = at
+	move.global_position = at
+	Input.parse_input_event(move)
+	await get_tree().create_timer(0.3).timeout
+	for down in [true, false]:
+		var press := InputEventMouseButton.new()
+		press.button_index = MOUSE_BUTTON_LEFT
+		press.position = at
+		press.global_position = at
+		press.pressed = down
+		Input.parse_input_event(press)
+
+
+func _tap(key: Key) -> void:
+	for down in [true, false]:
+		var press := InputEventKey.new()
+		press.physical_keycode = key
+		press.pressed = down
+		Input.parse_input_event(press)
 
 
 func _process(_delta: float) -> void:

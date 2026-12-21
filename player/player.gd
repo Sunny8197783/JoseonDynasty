@@ -12,13 +12,11 @@ enum State { FREE, SLASH, THROW, HURT, DOWN }
 const RUN_SPEED := 270.0
 const START := 3600.0
 const STOP := 3000.0
-## 저절로 베는 간격, 칼자루를 쥐고 움찔하는 시간, 검이 나갔다 들어오는 시간, 찰칵 하는 때, 베기 전체 시간
-const SLASH_EVERY := 1.0
+## 칼자루를 쥐고 움찔하는 시간, 검이 나갔다 들어오는 시간, 찰칵 하는 때, 베기 전체 시간
 const COIL_SECONDS := 0.07
 const FLASH_SECONDS := 0.07
 const CLICK_AT := 0.30
 const SLASH_SECONDS := 0.42
-const WAVES := 3
 const THROW_SECONDS := 0.17
 ## 이 거리 안의 가장 가까운 귀신을 벤다. 검기가 닿는 거리와 같다.
 const SEEK := 460.0
@@ -36,9 +34,6 @@ const SHADOW := preload("res://player/shadow.png")
 ## 돌아다닐 맵
 @export var arena: Arena
 
-## 지금 귀신을 벨 수 있는 것들(검기와 부적)
-var strikes: Array[Strike] = []
-
 ## 내 자리를 넣으면 가장 가까운 귀신의 자리를 돌려주는 함수. 없으면 달리는 쪽으로 벤다.
 var seek := Callable()
 
@@ -46,11 +41,10 @@ var _state := State.FREE
 var _clock := 0.0
 var _throw_asked := 0.0
 var _aim := Vector2.LEFT
-var _until_slash := SLASH_EVERY
+var _until_slash := 1.0
+var _haste := 1.0
 var _struck := false
 var _clicked := false
-var _waves: Array[SwordWave] = []
-var _next_wave := 0
 var _skid_from := Vector2.ZERO
 var _safe := 0.0
 
@@ -58,7 +52,7 @@ var _safe := 0.0
 @onready var _body: NinjaBody = $Body
 @onready var _ribbons: Array[Ribbon] = [$RibbonA, $RibbonB]
 @onready var _flash: IaiFlash = $Body/Lean/Flash
-@onready var _talisman: Talisman = $Talisman
+@onready var arsenal: Arsenal = $Arsenal
 ## 종이에 먹 자국을 남기는 곳
 @onready var ink: InkMarks = $Ink
 
@@ -69,13 +63,6 @@ func _ready() -> void:
 	_body.stepped.connect(_leave_footprint)
 	for ribbon in _ribbons:
 		ribbon.reset(_body.knot())
-	for i in WAVES:
-		var wave := SwordWave.new()
-		wave.ink = ink
-		add_child(wave)
-		_waves.append(wave)
-		strikes.append(wave)
-	strikes.append(_talisman)
 
 
 func _draw() -> void:
@@ -92,6 +79,7 @@ func _physics_process(delta: float) -> void:
 		State.FREE, State.THROW, State.SLASH:
 			_run(direction, delta)
 			_auto_slash(delta)
+			arsenal.tend(delta)
 			if _state == State.THROW and _clock > THROW_SECONDS:
 				_state = State.FREE
 		State.HURT:
@@ -134,7 +122,7 @@ func _can_throw() -> bool:
 
 
 func _run(direction: Vector2, delta: float) -> void:
-	velocity = velocity.move_toward(direction * RUN_SPEED, (START if direction else STOP) * delta)
+	velocity = velocity.move_toward(direction * RUN_SPEED * _haste, (START if direction else STOP) * delta)
 	if direction:
 		_aim = direction.normalized()
 	# 베는 짧은 순간에는 달리는 쪽이 아니라 벨 귀신을 본다.
@@ -147,7 +135,7 @@ func _auto_slash(delta: float) -> void:
 	_until_slash -= delta
 	if _state == State.FREE and _until_slash <= 0.0:
 		_enter(State.SLASH)
-		_until_slash = SLASH_EVERY
+		_until_slash = arsenal.slash_every
 		_struck = false
 		_clicked = false
 		_find_target()
@@ -160,8 +148,7 @@ func _auto_slash(delta: float) -> void:
 		slashed.emit()
 		_body.squash(Vector2(1.14, 0.94), -0.10)
 		_flash.cut()
-		_waves[_next_wave].fly(global_position + Vector2(0, -36) + _aim * 50.0, _aim, maxf(velocity.dot(_aim), 0.0))
-		_next_wave = (_next_wave + 1) % WAVES
+		arsenal.slash(_aim, maxf(velocity.dot(_aim), 0.0))
 	elif not _clicked and _clock >= CLICK_AT:
 		_clicked = true
 		_body.squash(Vector2(0.97, 1.03))
@@ -186,7 +173,7 @@ func _throw() -> void:
 	_throw_asked = 0.0
 	_enter(State.THROW)
 	_body.squash(Vector2(1.10, 0.94), -0.13)
-	_talisman.fly(global_position + Vector2(-_back() * 48.0, -60.0), -_back())
+	arsenal.throw(global_position + Vector2(-_back() * 48.0, -60.0), Vector2(-_back(), 0.0))
 
 
 func _fall(delta: float) -> void:
@@ -200,6 +187,23 @@ func _fall(delta: float) -> void:
 		_body.take(&"down")
 		_body.squash(Vector2(1.18, 0.72))
 		ink.thud(global_position + Vector2(0, -4), Vector2(46.0, 12.0))
+
+
+## 레벨업 때 고른 강화를 익힌다.
+func learn(upgrade: Upgrade) -> void:
+	match upgrade.kind:
+		Upgrade.Kind.FAST_FEET:
+			_haste *= upgrade.amount
+		Upgrade.Kind.MEND:
+			health.mend()
+		_:
+			arsenal.learn(upgrade)
+	_body.squash(Vector2(0.86, 1.18))
+
+
+## 카드를 고르고 돌아온 직후처럼, 잠깐 맞지 않게 한다.
+func shelter(seconds: float) -> void:
+	_safe = maxf(_safe, seconds)
 
 
 ## 막 맞아서 잠깐 다시 맞지 않는 동안인가

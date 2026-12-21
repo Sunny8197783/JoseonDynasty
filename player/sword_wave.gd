@@ -25,7 +25,7 @@ func _init() -> void:
 	hide()
 
 
-func fly(from: Vector2, toward: Vector2, push := 0.0) -> void:
+func fly(from: Vector2, toward: Vector2, push := 0.0, size := 1.0) -> void:
 	if _flight:
 		_flight.kill()
 	global_position = from
@@ -34,14 +34,14 @@ func fly(from: Vector2, toward: Vector2, push := 0.0) -> void:
 	_last = from
 	rotation = aim.angle() - PI
 	frame = 0
-	scale = Vector2(0.42, 0.40)
+	scale = Vector2(0.42, 0.40) * size
 	show()
 	_flight = create_tween().set_parallel()
 	_flight.tween_property(self, ^"global_position", from + aim * (SPEED + push) * SECONDS, SECONDS)
 	_flight.tween_property(self, ^"frame", LAST_FRAME, SECONDS).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
-	_flight.tween_property(self, ^"scale", Vector2(0.80, 0.80), SECONDS * 0.4).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+	_flight.tween_property(self, ^"scale", Vector2(0.80, 0.80) * size, SECONDS * 0.4).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
 	_flight.chain().tween_callback(hide)
-	ink.crescent(from, aim, 0.62)
+	ink.crescent(from, aim, 0.62 * size)
 
 
 ## 날아가는 초승달에서 먹이 떨어져, 지나간 길이 초승달 폭만큼 남는다. 마를수록 드물어진다.

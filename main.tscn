@@ -1,4 +1,4 @@
-[gd_scene load_steps=23 format=3]
+[gd_scene load_steps=35 format=3]
 
 [ext_resource type="Script" path="res://player/player.gd" id="1"]
 [ext_resource type="Script" path="res://demo.gd" id="2"]
@@ -22,6 +22,18 @@
 [ext_resource type="Script" path="res://player/follow_camera.gd" id="22"]
 [ext_resource type="PackedScene" path="res://ui/run.tscn" id="23"]
 [ext_resource type="Script" path="res://player/health.gd" id="24"]
+[ext_resource type="Script" path="res://player/arsenal.gd" id="30"]
+[ext_resource type="Script" path="res://growth/growth.gd" id="31"]
+[ext_resource type="Script" path="res://growth/souls.gd" id="32"]
+[ext_resource type="Script" path="res://growth/upgrade.gd" id="33"]
+[ext_resource type="AudioStream" path="res://growth/sound/pick.wav" id="34"]
+[ext_resource type="Resource" path="res://growth/more_waves.tres" id="40"]
+[ext_resource type="Resource" path="res://growth/big_wave.tres" id="41"]
+[ext_resource type="Resource" path="res://growth/fast_blade.tres" id="42"]
+[ext_resource type="Resource" path="res://growth/behind.tres" id="43"]
+[ext_resource type="Resource" path="res://growth/talismans.tres" id="44"]
+[ext_resource type="Resource" path="res://growth/fast_feet.tres" id="45"]
+[ext_resource type="Resource" path="res://growth/mend.tres" id="46"]
 
 [node name="Main" type="Node2D"]
 y_sort_enabled = true
@@ -113,18 +125,39 @@ texture = ExtResource("14")
 position = Vector2(-14, -84)
 texture = ExtResource("15")
 
-[node name="Talisman" type="Sprite2D" parent="Player"]
+[node name="Arsenal" type="Node2D" parent="Player" node_paths=PackedStringArray("ink")]
+script = ExtResource("30")
+ink = NodePath("../Ink")
+
+[node name="Talisman" type="Sprite2D" parent="Player/Arsenal"]
 z_index = 1
 scale = Vector2(0.28, 0.28)
 texture = ExtResource("12")
 script = ExtResource("6")
 
-[node name="Ghosts" type="Node2D" parent="." node_paths=PackedStringArray("player", "arena", "camera")]
+[node name="Growth" type="Node" parent="." node_paths=PackedStringArray("player")]
+script = ExtResource("31")
+player = NodePath("../Player")
+choices = Array[ExtResource("33")]([ExtResource("40"), ExtResource("41"), ExtResource("42"), ExtResource("43"), ExtResource("44"), ExtResource("45"), ExtResource("46")])
+
+[node name="Ghosts" type="Node2D" parent="." node_paths=PackedStringArray("player", "arena", "camera", "growth")]
 script = ExtResource("18")
 player = NodePath("../Player")
 arena = NodePath("../Arena")
 camera = NodePath("../Player/Camera")
+growth = NodePath("../Growth")
 kind = ExtResource("19")
+
+[node name="Souls" type="Node2D" parent="." node_paths=PackedStringArray("player", "ghosts", "growth")]
+script = ExtResource("32")
+player = NodePath("../Player")
+ghosts = NodePath("../Ghosts")
+growth = NodePath("../Growth")
+
+[node name="Pick" type="AudioStreamPlayer" parent="Souls"]
+stream = ExtResource("34")
+volume_db = -14.0
+max_polyphony = 5
 
 [node name="Impact" type="Node" parent="." node_paths=PackedStringArray("player", "ghosts", "camera")]
 script = ExtResource("20")
@@ -132,13 +165,15 @@ player = NodePath("../Player")
 ghosts = NodePath("../Ghosts")
 camera = NodePath("../Player/Camera")
 
-[node name="Run" parent="." node_paths=PackedStringArray("player", "ghosts", "camera") instance=ExtResource("23")]
+[node name="Run" parent="." node_paths=PackedStringArray("player", "ghosts", "camera", "growth") instance=ExtResource("23")]
 player = NodePath("../Player")
 ghosts = NodePath("../Ghosts")
 camera = NodePath("../Player/Camera")
+growth = NodePath("../Growth")
 
-[node name="Demo" type="Node" parent="." node_paths=PackedStringArray("player", "ghosts", "run")]
+[node name="Demo" type="Node" parent="." node_paths=PackedStringArray("player", "ghosts", "run", "souls")]
 script = ExtResource("2")
 run = NodePath("../Run")
+souls = NodePath("../Souls")
 player = NodePath("../Player")
 ghosts = NodePath("../Ghosts")

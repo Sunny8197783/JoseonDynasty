@@ -5,7 +5,7 @@ extends Node2D
 
 const SHEET := preload("res://player/ink.png")
 const CELL := 96.0
-const MOST := 320
+const MOST := 1024
 ## 튄 먹이 종이에 박히기까지 걸리는 시간
 const LAND := 0.10
 ## 비스듬히 내려다본 바닥이라 바닥 자국은 위아래로 눌린다.
