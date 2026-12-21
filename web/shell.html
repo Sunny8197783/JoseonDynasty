@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>수묵 무당</title>
+<meta name="description" content="새벽까지 귀신을 베며 버티는 수묵화 게임. 브라우저에서 바로 플레이합니다.">
+<meta property="og:title" content="수묵 무당">
+<meta property="og:description" content="새벽까지 귀신을 베며 버티는 수묵화 게임">
+<style>
+html, body { margin: 0; height: 100%; overflow: hidden; background: #ece5d5 url(paper.png); }
+#canvas { display: block; outline: none; }
+#cover { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+	gap: 2.2vh; padding: 2vh 20px; box-sizing: border-box; background: #ece5d5 url(paper.png); color: #28222a;
+	font: 17px/1.6 "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; text-align: center; word-break: keep-all; }
+#cover img { width: min(760px, 88vw); max-height: 52vh; object-fit: contain; }
+#cover p { margin: 0; }
+#start { min-width: 260px; padding: 14px 32px; border: 0; border-radius: 4px; background: #28222a; color: #fffdf7;
+	font: inherit; font-size: 20px; font-weight: 700; cursor: pointer; }
+#start:hover:enabled, #start:focus-visible { background: #b02630; }
+#start:disabled { background: #6f6770; cursor: default; }
+#touch { display: none; color: #b02630; font-weight: 700; }
+@media (hover: none) and (pointer: coarse) { #touch { display: block; } }
+</style>
+$GODOT_HEAD_INCLUDE
+</head>
+<body>
+<canvas id="canvas"></canvas>
+<main id="cover">
+	<img src="cover.png" alt="수묵 무당">
+	<p>몰려오는 귀신을 베며 새벽까지 버티세요.</p>
+	<button id="start" disabled>불러오는 중</button>
+	<p><b>WASD·방향키</b> 움직이기 &nbsp; <b>오른쪽 클릭·K</b> 부적 던지기 &nbsp; 베기는 저절로</p>
+	<p id="touch">키보드가 있어야 합니다. 컴퓨터에서 열어 주세요.</p>
+</main>
+<script src="$GODOT_URL"></script>
+<script>
+// 미리 다 불러온 뒤 누르면 시작한다. 불러오는 사이에 밤이 시작되지 않고, 브라우저가 소리도 허락한다.
+const settings = $GODOT_CONFIG;
+const button = document.getElementById('start');
+const pack = settings.mainPack || settings.executable + '.pck';
+const fail = (why) => {
+	console.error(why);
+	button.disabled = true;
+	button.textContent = '게임을 열지 못했습니다. 크롬이나 엣지 최신판에서 열어 주세요.';
+};
+settings.args = ['--main-pack', pack].concat(settings.args || []);
+settings.onProgress = (now, all) => {
+	if (all > 0) button.textContent = '불러오는 중 ' + Math.min(99, Math.floor(now / all * 100)) + '%';
+};
+const missing = Engine.getMissingFeatures({ threads: $GODOT_THREADS_ENABLED });
+if (missing.length) {
+	fail(missing.join('\n'));
+} else {
+	const engine = new Engine(settings);
+	Promise.all([engine.init(settings.executable), engine.preloadFile(pack, pack)]).then(() => {
+		button.textContent = '눌러서 시작';
+		button.disabled = false;
+		button.focus();
+		button.onclick = () => {
+			button.disabled = true;
+			button.textContent = '밤이 옵니다';
+			engine.start({}).then(() => {
+				document.getElementById('cover').remove();
+				document.getElementById('canvas').focus();
+			}, fail);
+		};
+	}, fail);
+}
+</script>
+</body>
+</html>
