@@ -9,3 +9,4 @@
 | Tearing paper | Poligonstudio | https://freesound.org/people/Poligonstudio/sounds/392616 |
 | Tearing paper | vladnegrila | https://freesound.org/people/vladnegrila/sounds/339969 |
 | Fabric flaps | PelicanPolice | https://freesound.org/people/PelicanPolice/sounds/580967 |
+| low gong bash (slam, boss) | hiddenpersuader | https://freesound.org/people/hiddenpersuader/sounds/155460 |
