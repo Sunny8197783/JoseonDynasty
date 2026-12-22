@@ -1,16 +1,12 @@
-"""첫 화면 그림(web/cover.png)을 게임 그림으로 엮는다. InkShaman 폴더에서 실행한다."""
+"""웹 첫 화면의 단추 그림(web/enter.png). 첫 화면은 빈 종이라, 누르면 그대로 게임의 첫 장면(먹 한 방울)으로 이어진다. InkShaman 폴더에서 실행한다."""
 from PIL import Image, ImageDraw, ImageFont
 
-W, H = 900, 560
-cover = Image.new("RGBA", (W, H))
-sun = Image.open("ui/sun.png").convert("RGBA").resize((470, 470), Image.LANCZOS)
-cover.alpha_composite(sun, (40, 20))
-hero = Image.open("player/ready.png").convert("RGBA")
-hero = hero.crop(hero.getbbox())
-hero = hero.resize((hero.width * 420 // hero.height, 420), Image.LANCZOS)
-cover.alpha_composite(hero, (20, 130))
-pen = ImageDraw.Draw(cover)
-font = ImageFont.truetype("ui/font/NanumBrushScript-Regular.ttf", 230)
-for line, y in (("수묵", 60), ("무당", 265)):
-    pen.text((560, y), line, font=font, fill=(34, 30, 34, 255), stroke_width=3, stroke_fill=(34, 30, 34, 255))
-cover.save("web/cover.png", optimize=True)
+RED, PAPER = (168, 36, 48, 255), (241, 234, 219, 230)
+font = ImageFont.truetype("ui/font/NanumBrushScript-Regular.ttf", 72)
+words = "들어가기"
+wide = round(font.getlength(words))
+button = Image.new("RGBA", (wide + 44, 110))
+line = Image.open("map/border.png").convert("RGBA").crop((0, 0, 900, 48)).resize((wide + 36, 13), Image.LANCZOS)
+button.alpha_composite(line, (0, 88))
+ImageDraw.Draw(button).text((10, 46), words, font=font, fill=RED, anchor="lm", stroke_width=5, stroke_fill=PAPER)
+button.save("web/enter.png", optimize=True)

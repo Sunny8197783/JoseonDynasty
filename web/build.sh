@@ -5,5 +5,5 @@ cd "$(dirname "$0")/.."
 GODOT="${GODOT:-../../Godot_v4.7.2-stable_win64.exe}"
 mkdir -p build/web && touch build/.gdignore build/web/.nojekyll
 "$GODOT" --headless --path . --export-release Web build/web/index.html
-cp web/cover.png player/paper.png web/licenses.txt build/web/
+cp web/enter.png player/paper.png web/licenses.txt build/web/
 ls -la build/web
