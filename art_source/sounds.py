@@ -79,3 +79,37 @@ save("take", mix((fade(load("drum_hits_low_01", 1.1), 0.14), 1.0, 0), (fade(load
 NIGHT = HERE.parent / "night" / "sound"
 save("drum", mix(*[(fade(load(f"drum_hits_low_0{1 + i % 5}", 0.82), 0.22), 0.55 + 0.09 * i, late) for i, late in enumerate((0, 0.42, 0.76, 1.02, 1.22))]), 1.9, NIGHT)
 save("bell", mix((fade(load("korean_bell_00", 0.8), 2.2, 0.002), 1.0, 0), (fade(load("gong_small_clear", 0.6), 1.4), 0.35, 0)), 5.0, NIGHT)
+
+# 방울과 부채(player/sound). 방울은 작은 방울 여럿이 두 번 찰랑이고 맑은 울림이 남는다. 부채는 천 펼치는 소리와 큰 바람
+HAND = HERE.parent / "player" / "sound"
+HAND.mkdir(exist_ok=True)
+save("bell", mix((fade(load("sleigh_bells_03", 1.1), 0.16), 0.9, 0), (fade(load("sleigh_bells_07", 1.2), 0.22), 1.0, 0.13), (fade(load("chime_single_03", 0.95), 0.40), 0.5, 0.13)), 1.1, HAND)
+save("fan", mix((fade(load("whoosh_heavy_00", 1.15), 0.24, 0.03), 1.0, 0), (fade(band(load("cloth_flap_03"), 250, 5000), 0.10), 0.8, 0)), 0.62, HAND)
+# 보스: 내려치기는 북과 낮은 징, 나타날 때는 길게 우는 징
+save("slam", mix((fade(load("drum_hits_low_02", 0.55), 0.34), 1.0, 0), (fade(load("smack_body_06", 0.6), 0.14), 0.8, 0), (fade(load("gong_low_bash", 0.7), 0.55), 0.55, 0.01)), 1.4)
+save("boss", mix((fade(load("gong_low_bash", 0.5), 1.3, 0.004), 1.0, 0), (fade(load("drum_hits_low_04", 0.6), 0.4), 0.8, 0), (fade(load("drum_hits_low_04", 0.55), 0.4), 0.7, 0.34)), 3.2)
+# 새 공격(player/sound). 벼락은 찢어지는 소리 뒤에 낮은 북이 구르고, 장승은 통나무와 북, 호랑이는 낮춘 숨소리에 떨림을 준 으르렁, 무당의 방울은 짧게 두 번
+def growl(length, rng):
+    """목이 떨리는 낮은 울음: 톱니파에 거친 떨림을 주고 입 모양(700Hz, 1.3kHz)을 거친다."""
+    t = np.arange(int(length * RATE)) / RATE
+    pitch = 62 + 58 * np.exp(-((t - 0.28) / 0.24) ** 2) + 3 * np.interp(t, np.linspace(0, length, 40), rng.normal(size=40))
+    phase = np.cumsum(pitch) / RATE
+    saw = 2 * (phase % 1) - 1
+    rough = 0.55 + 0.45 * np.sign(np.sin(2 * np.pi * np.cumsum(27 + 9 * np.sin(5 * t)) / RATE)) * rng.uniform(0.7, 1, len(t))
+    voice = saw * ndimage_smooth(rough) + 0.5 * rng.normal(size=len(t)) * ndimage_smooth(rough)
+    out = band(voice, 70, 420) + 0.8 * band(voice, 550, 900) + 0.35 * band(voice, 1100, 1700)
+    out *= np.minimum(t / 0.07, 1) * np.clip((length - t) / (length * 0.55), 0, 1) ** 1.3
+    return out / np.abs(out).max()
+
+
+def ndimage_smooth(x, size=90):
+    return np.convolve(x, np.ones(size) / size, "same")
+
+
+rng = np.random.default_rng(77)
+crackle = band(rng.normal(size=int(0.5 * RATE)) * (rng.random(int(0.5 * RATE)) > 0.55), 1500, 11000)
+save("thunder", mix((fade(crackle / np.abs(crackle).max(), 0.045), 0.8, 0), (fade(load("paper_tear_a_05", 0.7), 0.09), 0.8, 0), (fade(load("smack_body_06", 0.6), 0.10), 0.8, 0.004),
+                    (fade(load("drum_hits_low_02", 0.5), 0.42), 1.0, 0.01), (fade(load("gong_low_bash", 0.45), 0.5, 0.02), 0.45, 0.03)), 1.3, HAND)
+save("totem", mix((fade(load("wood_block_b_02", 0.42), 0.10), 0.7, 0), (fade(load("drum_hits_low_03", 0.72), 0.22), 1.0, 0), (fade(load("smack_body_05", 0.6), 0.09), 0.7, 0)), 0.7, HAND)
+save("tiger", mix((growl(1.0, rng), 1.0, 0), (fade(load("breath_deep_02", 0.6), 0.6, 0.05), 0.35, 0.05)), 1.0, HAND)
+save("rite", mix((fade(load("sleigh_bells_05", 1.25), 0.10), 1.0, 0), (fade(load("sleigh_bells_09", 1.35), 0.14), 0.8, 0.10)), 0.45, HAND)

@@ -51,8 +51,8 @@ def dab(full, wide=192, high=192):
     return over(page, INK, body * np.clip(1 - np.abs(deep - 2.5) / 3.0, 0, 1) * dry * 0.62)
 
 
-def portrait(side=384):
-    """한 붓에 돌려 그린 동그라미 안의 삿갓 얼굴"""
+def portrait(name="portrait", source="ready", crop=(74, 129, 230, 285), side=384):
+    """한 붓에 돌려 그린 동그라미 안의 얼굴. source 자세 그림의 crop만 쓴다."""
     yy, xx = np.mgrid[0:side, 0:side].astype(float) - side / 2 + 0.5
     far, turn = np.hypot(xx, yy), (np.arctan2(yy, xx) + 2.2) % (2 * np.pi) / (2 * np.pi)     # 붓을 댄 곳에서부터 0~1
     hair = soft((1, side), (0, 3.0))[0][np.clip((far - 110).astype(int) * 3, 0, side - 1)]
@@ -62,15 +62,14 @@ def portrait(side=384):
     stroke *= np.clip((0.965 + 0.02 * hair - turn) * 60, 0, 1) * np.clip(1.25 - np.clip(turn - 0.45, 0, 1) * np.clip(hair + 0.8, 0, 2) * 0.9, 0.15, 1)
     page = over(np.zeros((side, side, 4)), PAPER, np.clip((ring + 6 - far) / 3, 0, 1) * 0.97)
     page = over(page, INK, stroke * 0.95)
-    body = Image.open(ROOT / "player" / "ready.png").convert("RGBA")
-    body = body.crop(tuple(int(v * 1.2) for v in (62, 108, 192, 238)))
-    # 여기서 ready.png의 삿갓과 어깨만 쓴다
+    body = Image.open(ROOT / "player" / f"{source}.png").convert("RGBA")
+    body = body.crop(crop)
     body = np.asarray(body.resize((288, 288), Image.LANCZOS)).astype(float)
     face = np.zeros((side, side, 4))
     face[58:346, 50:338] = body
     inside = np.clip((ring - 12 - far) / 3, 0, 1)
     hat = np.clip((yy < 0) * 1.0, 0, 1) * np.clip((ring + 40 - far) / 3, 0, 1)              # 삿갓은 동그라미 밖으로 살짝 나온다
-    save(over(page, face[..., :3], face[..., 3] / 255 * np.maximum(inside, hat)), "portrait.png", (256, 256))
+    save(over(page, face[..., :3], face[..., 3] / 255 * np.maximum(inside, hat)), f"{name}.png", (256, 256))
 
 
 rows = [np.hstack([dab(full) for _ in range(5)]) for full in (True, False)]
@@ -80,3 +79,4 @@ ghost = Image.open(ROOT / "enemy" / "dalgyal_drift.png").convert("RGBA")
 ghost = np.asarray(ghost.crop(ghost.getbbox()).crop((0, 0, 150, 130))).astype(float)
 ghost = np.dstack([ghost[..., :3], ghost[..., 3] / 255 * np.clip((126 - np.arange(130)[:, None] + 5 * soft((1, 150), (0, 3))) / 12, 0, 1)])
 save(ghost, "ghost_mark.png")
+portrait("portrait_shaman", "shaman_idle", (112, 38, 248, 174))

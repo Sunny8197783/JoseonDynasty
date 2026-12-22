@@ -1,6 +1,7 @@
 """자세 그림의 바탕을 지우고, 갓 크기에 맞춰 비율을 통일해 player/에 넣는다. 다리 부품과 베기 이펙트도 만든다."""
 import math
 import random
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -25,6 +26,17 @@ POSES = {
     "throw_run": ("n_throw_1", 0.96, 545, 940, [(100, 590), (420, 600), (545, 625), (690, 600), (900, 590)]),
     "hurt": ("n_hurt_1", 0.90, 530, 940, None),
     "down": ("n_down_2", 0.80, 560, 748, [(100, 770), (450, 770), (466, 722), (612, 722), (630, 770), (1024, 770)]),
+}
+# 무당(new_attacks.py). 검객과 같은 밑그림에서 옷만 갈아입혔으므로 자리와 비율이 같다.
+SHAMAN = {
+    "shaman_idle": ("m_shaman_idle", 1.00, 520, 935, None),
+    "shaman_run": ("m_shaman_run", 0.86, 535, 866, [(100, 760), (330, 760), (400, 700), (520, 725), (640, 700), (780, 690), (1024, 690)]),
+    "shaman_strike": ("m_shaman_strike", 0.94, 520, 935, None),
+    "shaman_strike_run": ("m_shaman_strike", 0.94, 520, 935, [(100, 660), (400, 680), (520, 700), (640, 690), (1024, 650)]),
+    "shaman_throw": ("m_shaman_throw", 1.00, 540, 940, None),
+    "shaman_throw_run": ("m_shaman_throw", 0.96, 545, 940, [(100, 660), (420, 670), (545, 695), (690, 670), (900, 650)]),
+    "shaman_hurt": ("m_shaman_hurt", 0.90, 530, 940, None),
+    "shaman_down": ("m_shaman_down", 0.80, 511, 762, None),
 }
 
 
@@ -118,7 +130,9 @@ def blur_arm(picture):
 
 def pose(name, source, scale, middle, foot, cut):
     drawing = Image.open(HERE / f"{source}.png").convert("RGB")
-    picture = match_hat(cut_out(grip_scabbard(drawing) if source == "n_slash_1" else drawing), name)
+    picture = cut_out(grip_scabbard(drawing) if source == "n_slash_1" else drawing)
+    if not name.startswith("shaman"):
+        picture = match_hat(picture, name)
     if cut:
         keep = Image.new("L", (4096, 4096), 0)
         ImageDraw.Draw(keep).polygon([(0, 0), (4096, 0), (4096, cut[-1][1] * 4)] + [(x * 4, y * 4) for x, y in cut[::-1]] + [(0, cut[0][1] * 4)], fill=255)
@@ -155,6 +169,17 @@ def limb(name, size, draw_part, strokes=None, seed=1, wide=0.0):
     small(brush.paint(part, seed, wide) if wide else part, name)
 
 
+if sys.argv[1:] == ["shaman"]:
+    for key, value in SHAMAN.items():
+        pose(key, *value)
+    page = Image.open(OUT / "shaman_strike.png")      # 직업을 고를 때 보일 그림에는 방울까지 쥐여 준다
+    bell = Image.open(OUT / "rite_bell.png")
+    page.alpha_composite(bell, (192 - 57 - 17, 336 - 240 - 62))
+    body = page.crop(page.getbbox())
+    room = Image.new("RGBA", (420, 420))      # 검객 그림과 같은 만큼 둘레를 비워 제목과 글에 닿지 않게 한다
+    room.alpha_composite(body, ((420 - body.width) // 2, 384 - body.height))
+    room.save(OUT / "shaman_portrait.png")
+    raise SystemExit
 for key, value in POSES.items():
     pose(key, *value)
 

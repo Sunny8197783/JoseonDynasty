@@ -136,7 +136,82 @@ def mend():
     return page
 
 
-for name, make in dict(more_waves=more_waves, big_wave=big_wave, fast_blade=fast_blade, behind=behind, talismans=talismans, fast_feet=fast_feet, mend=mend).items():
+def bell():
+    page = blank()
+    ripple = art("player/bell_ring.png")
+    put(page, ripple, 220, 208, 380)
+    man(page, 220, 222, 130)
+    put(page, art("player/bell.png"), 220, 88, 150, 14)
+    return page
+
+
+def fan():
+    page = blank()
+    put(page, art("player/gust.png").transpose(Image.FLIP_LEFT_RIGHT), 108, 200, 300)
+    put(page, art("player/fan.png"), 262, 196, 165, 78)
+    man(page, 366, 214, 140)
+    return page
+
+
+def heaven():
+    page = blank()
+    for x, y, tall, name in [(104, 318, 200, 2), (322, 318, 200, 3), (214, 342, 256, 1)]:
+        spot = art("player/scorch_2.png").resize((170, 105), Image.LANCZOS)
+        page.alpha_composite(spot, (x - 85, y - 52))
+        put(page, art(f"player/bolt_{name}.png"), x, y - tall / 2, tall)
+    for x, y, tall in [(104, 118, 84), (326, 112, 84), (216, 74, 116)]:
+        put(page, art("player/cloud.png"), x, y, tall)
+    return page
+
+
+def knives():
+    page = blank()
+    pen = ImageDraw.Draw(page)
+    pen.arc([62, 76, 378, 340], 0, 360, fill=INK + (70,), width=5)
+    man(page, 220, 214, 130)
+    for i in range(3):      # 처음에는 한 자루, 다 익히면 여섯 자루
+        way = np.radians(-60 + 120 * i)
+        put(page, art("player/sinkal.png"), 220 + 146 * np.cos(way), 206 + 124 * np.sin(way), 158, -(np.degrees(way) + 180 + 20))
+    return page
+
+
+def totem():
+    page = blank()
+    ring = art("player/pound.png").resize((400, 210), Image.LANCZOS)
+    page.alpha_composite(ring, (20, 186))
+    put(page, shadow, 220, 336, 44)
+    put(page, art("player/jangseung.png"), 220, 186, 316)
+    return page
+
+
+def tiger():
+    page = blank()
+    before = rng.bit_generator.state      # 뒤에 만드는 족자와 넋불의 결이 바뀌지 않게
+    streaks(page, 300, 196, 130, 6, 150)
+    rng.bit_generator.state = before
+    put(page, shadow, 214, 318, 60)
+    put(page, art("player/tiger_1.png"), 210, 192, 268)
+    return page
+
+
+def big_bolt():
+    page = blank()
+    page.alpha_composite(art("player/scorch_2.png").resize((400, 220), Image.LANCZOS), (20, 180))
+    bolt = art("player/bolt_1.png")
+    put(page, bolt.resize((bolt.width * 2, bolt.height)), 220, 168, 262)
+    put(page, art("player/cloud.png"), 220, 72, 136)
+    return page
+
+
+def fast_bell():
+    page = blank()
+    for x, turn, much in [(120, 34, 0.35), (320, -34, 0.35), (220, 0, 1.0)]:
+        put(page, art("player/bell.png"), x, 200, 300 if much == 1 else 250, turn, much)
+    return page
+
+
+for name, make in dict(more_waves=more_waves, big_wave=big_wave, fast_blade=fast_blade, behind=behind, talismans=talismans, fast_feet=fast_feet, mend=mend, bell=bell, fan=fan,
+                       heaven=heaven, knives=knives, totem=totem, tiger=tiger, big_bolt=big_bolt, fast_bell=fast_bell).items():
     make().save(OUT / f"{name}.png")
 
 
@@ -146,13 +221,13 @@ def soft(shape, size, mode="nearest"):
 
 
 def scroll(wide=600, high=880):
-    """족자: 위아래 나무 축, 쪽빛 비단 띠, 가운데 한지"""
+    """족자: 위아래 먹칠한 나무 축, 먹빛 비단 띠, 가운데 한지"""
     yy, xx = np.mgrid[0:high, 0:wide].astype(float)
     page = np.zeros((high, wide, 4))
     grain = 1.6 * soft((high, wide), 40) + 1.4 * soft((high, wide), 0.8)
     left, right = 26 + 1.2 * soft((high, 1), (16, 0)), wide - 26 + 1.2 * soft((high, 1), (16, 0))
     body = np.clip(np.minimum(xx - left, right - xx) + 0.5, 0, 1) * ((yy > 26) & (yy < high - 26))
-    silk = np.array([58.0, 66, 78]) + (4 * soft((high, wide), (0.6, 9)) + 4 * soft((high, wide), (9, 0.6)))[..., None]
+    silk = np.array([66.0, 63, 66]) + (4 * soft((high, wide), (0.6, 9)) + 4 * soft((high, wide), (9, 0.6)))[..., None]
     sheet_edge = 2.0 * soft((high, wide), 9)
     inside = np.minimum(np.minimum(xx - 50, wide - 50 - xx), np.minimum(yy - 84, high - 84 - yy)) + sheet_edge * 0.6
     hanji = np.array([240.0, 233, 217]) + grain[..., None] * np.array([1.5, 1.7, 2.1])
@@ -163,7 +238,7 @@ def scroll(wide=600, high=880):
     for middle in (22, high - 22):      # 나무 축
         rod = np.clip(17 - np.abs(yy - middle) + 0.5, 0, 1) * np.clip(np.minimum(xx - 4, wide - 4 - xx) + 0.5, 0, 1)
         shade = 1 - 0.55 * np.abs((yy - middle + 5) / 20)
-        wood = np.array([112.0, 66, 40]) * shade[..., None] + (7 * soft((high, wide), (0.8, 30)))[..., None]
+        wood = np.array([62.0, 56, 57]) * shade[..., None] + (7 * soft((high, wide), (0.8, 30)))[..., None]
         cap = ((xx < 24) | (xx > wide - 24))[..., None]
         wood = np.where(cap, np.array([44.0, 34, 34]) * shade[..., None] * 1.1, wood)
         edge = np.clip(1 - np.abs(17 - np.abs(yy - middle) - 1.5) / 1.8, 0, 1)[..., None] * 0.85

@@ -75,6 +75,11 @@ def run(graph):
             return [Image.open(io.BytesIO(_get(f"/view?filename={f['filename']}&subfolder={f['subfolder']}&type={f['type']}"))).convert("RGB") for f in files]
 
 
+def paint(prompt, seed, size=1024):
+    """본뜨는 그림 없이 prompt대로 그린다."""
+    return run(gen.klein(prompt, seed, size, size, "ink"))[0]
+
+
 def repaint(image, prompt, seed, size=1024):
     """image를 본떠 prompt대로 고쳐 그린다."""
     g = gen.klein(prompt, seed, size, size, "ink")
