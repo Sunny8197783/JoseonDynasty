@@ -25,6 +25,8 @@ BODIES |= {f"dueok_{pose}": (f"m_dueok_{pose}", 0.6, 20) for pose in ("raise1", 
                                                                        "sweep1", "sweep2", "sweep3", "stomp1", "stomp2", "leap")}
 # 몸이 크게 기울거나 다리를 뻗는 자세는 발 대신 몸 전체의 가운데를 맞춘다.
 WHOLE = ("reel", "dash", "run", "skid", "leap", "stomp", "sweep", "crouch")
+# 두 팔을 치켜들어 몸이 작게 그려진 자세는 다른 자세와 얼굴 크기가 같아지게 키운다.
+GROW = {"dueok_leap": 1.15}
 EFFECTS = {"crack": 640, "fissure": 768, "claw": 512, "roar": 640, "dust": 420}
 THINGS = {"bell": ("m_bangul", 300), "fan": ("m_buchae", 340)}
 
@@ -138,6 +140,8 @@ def make(name):
         return name
     source, shrink, wide = BODIES[name]
     picture = brush.outline(cut_out(source), len(name), wide) if wide else smoke(Image.open(HERE / f"{source}.png"))
+    if name in GROW:
+        picture = picture.convert("RGBa").resize([round(side * GROW[name]) for side in picture.size], Image.LANCZOS).convert("RGBA")
     solid = np.asarray(picture)[..., 3] > 110
     ys, xs = np.nonzero(solid)
     if wide:

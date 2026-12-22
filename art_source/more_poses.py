@@ -30,7 +30,7 @@ POSE = {
     "cheonyeo_reel": SAME + "she is knocked backward, body bent back to the right, head thrown back, both sleeves flung forward to the left, long hair flying.",
     "subi_reel": SAME + "it is knocked backward, tumbling back to the right, head thrown back, both stubby arms and the tail flung forward to the left.",
     "dueok_raise": SAME + "it rears up and lifts both huge fists high above its head, ready to smash the ground.",
-    "dueok_slam": SAME + "it bends far forward to the left and smashes both huge fists down onto the ground in front of it, head low.",
+    "dueok_slam": SAME + "it has just smashed both huge fists down onto the ground. The body is bent low and far forward to the left, the back is almost level, both knees are deeply bent. Both fists are planted firmly on the ground side by side in front of its feet on the left, as low as the feet. The two legs stand wide apart behind the fists on the right side, and both clawed feet are fully visible, not hidden by the arms. The mask face stays calm and frowning with open eyes and closed mouth. Wide loose trousers cover both legs down to the shins. Empty white background, no ground, no puddle, no dust." + ONE,
     "dueok_reel": SAME + "it has just been hit hard and staggers backwards to the right: the whole body leans back to the right, both arms flung out wide with open hands, one foot sliding on the ground and the other foot lifted a little to the left. The huge shaggy black mane still surrounds the pale mask face, which grimaces in pain with clenched teeth. Wide loose trousers cover both legs down to the shins." + ONE,
 }
 STEPS = ["legs spread wide in a long stride, the near leg stretched forward to the left and heel touching the ground, the far leg stretched back",
@@ -69,7 +69,7 @@ POSE |= {
     "dueok_sweep3": SAME + "it has finished a huge swipe, body twisted, the striking arm wrapped across its chest to the other side, leaning forward.",
     "dueok_stomp1": SAME + "it stands on one leg and lifts the other leg out to the left side with the knee bent, the big clawed foot in the air, ready to stomp down like a sumo wrestler. Wide loose trousers cover both legs down to the shins. Both arms are bent at the sides with clenched fists, away from the legs. Only one foot touches the ground." + ONE,
     "dueok_stomp2": SAME + "it has just stomped the ground: a low wide stance, both knees bent outwards, two big clawed feet flat on the ground far apart, both fists clenched at the sides, away from the legs. Wide loose trousers cover both legs down to the shins." + ONE,
-    "dueok_leap": SAME + "it is high in the air in a mighty jump to the left, legs tucked up, both huge fists joined above its head.",
+    "dueok_leap": SAME + "it is in the air in a mighty jump to the left, both arms raised high with two clenched fists above its mane, both knees bent and pulled up to the sides, both clawed feet hanging in the air apart from each other. The huge shaggy black mane still surrounds the pale wooden mask face, no beard. Wide loose trousers cover both legs down to the shins, no bare thighs." + ONE,
 }
 INK = " Korean ink wash brush painting, thick black ink with dry brush texture, ink splatter and a few deep crimson red strokes. Only the effect, no person, no creature, no text, centered, plain pure white background, no shadow."
 FX = {
