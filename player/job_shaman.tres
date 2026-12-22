@@ -1,0 +1,49 @@
+[gd_resource type="Resource" script_class="Job" load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://player/job.gd" id="1"]
+[ext_resource type="Texture2D" path="res://player/shaman_idle.png" id="2"]
+[ext_resource type="Texture2D" path="res://player/shaman_run.png" id="3"]
+[ext_resource type="Texture2D" path="res://player/shaman_strike.png" id="4"]
+[ext_resource type="Texture2D" path="res://player/shaman_strike_run.png" id="5"]
+[ext_resource type="Texture2D" path="res://player/shaman_throw.png" id="6"]
+[ext_resource type="Texture2D" path="res://player/shaman_throw_run.png" id="7"]
+[ext_resource type="Texture2D" path="res://player/shaman_hurt.png" id="8"]
+[ext_resource type="Texture2D" path="res://player/shaman_down.png" id="9"]
+[ext_resource type="Texture2D" path="res://player/rite_bell.png" id="20"]
+[ext_resource type="Texture2D" path="res://ui/portrait_shaman.png" id="30"]
+[ext_resource type="Texture2D" path="res://player/shaman_portrait.png" id="31"]
+
+[resource]
+script = ExtResource("1")
+id = &"shaman"
+title = "무당"
+line = "방울을 흔들어 벼락을 부른다"
+portrait = ExtResource("31")
+face = ExtResource("30")
+weapon = 1
+pictures = Dictionary[StringName, Texture2D]({
+&"idle": ExtResource("2"),
+&"run": ExtResource("3"),
+&"strike": ExtResource("4"),
+&"strike_run": ExtResource("5"),
+&"throw": ExtResource("6"),
+&"throw_run": ExtResource("7"),
+&"hurt": ExtResource("8"),
+&"down": ExtResource("9"),
+&"ready": ExtResource("2")
+})
+held = ExtResource("20")
+held_at = Vector2(17, 62)
+held_scale = 1.0
+legs = Color(1.75, 1.75, 1.75, 1)
+hands = Dictionary[StringName, Vector3]({
+&"idle": Vector3(-45, -106, -0.5),
+&"ready": Vector3(-45, -106, -0.5),
+&"run": Vector3(80, -122, 0.7),
+&"strike": Vector3(-57, -240, 0.1),
+&"strike_run": Vector3(-57, -240, 0.1),
+&"throw": Vector3(-104, -176, -0.5),
+&"throw_run": Vector3(-100, -168, -0.5),
+&"hurt": Vector3(-75, -146, -0.7),
+&"down": Vector3(-150, -10, -1.4)
+})

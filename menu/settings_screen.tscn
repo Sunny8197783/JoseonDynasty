@@ -1,0 +1,19 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="PackedScene" path="res://menu/menu_screen.tscn" id="1"]
+[ext_resource type="Script" path="res://menu/settings_screen.gd" id="2"]
+[ext_resource type="PackedScene" path="res://menu/menu_list.tscn" id="3"]
+[ext_resource type="AudioStream" path="res://enemy/sound/hit_1.wav" id="4"]
+
+[node name="Settings" instance=ExtResource("1")]
+script = ExtResource("2")
+
+[node name="List" parent="Body" instance=ExtResource("3")]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Try" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("4")
+volume_db = -8.0

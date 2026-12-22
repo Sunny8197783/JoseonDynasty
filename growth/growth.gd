@@ -10,7 +10,7 @@ signal leveled(level: int)
 @export var choices: Array[Upgrade] = []
 ## 첫 레벨업에 드는 경험치와, 레벨마다 더 드는 양
 @export var first_need := 2.0
-@export var more_each := 2.2
+@export var more_each := 1.7
 
 var level := 1
 ## 강화마다 고른 횟수
@@ -35,22 +35,30 @@ func gain(experience: float) -> void:
 
 
 ## 지금 고를 수 있는 강화 가운데 서로 다른 것을 뽑는다. 다 배웠으면 빈 목록
+## 종류가 많아도 익히던 것을 이어 갈 수 있게, 이미 익힌 강화는 두 배로 잘 나온다.
 func offer(count: int) -> Array[Upgrade]:
 	var open: Array[Upgrade] = []
 	for upgrade in choices:
 		if _can_take(upgrade):
 			open.append(upgrade)
-	open.shuffle()
-	open.resize(mini(open.size(), count))
-	return open
+	var picked: Array[Upgrade] = []
+	while picked.size() < count and not open.is_empty():
+		var bag: Array[Upgrade] = open + open.filter(func(upgrade: Upgrade) -> bool: return taken.has(upgrade))
+		var next: Upgrade = bag.pick_random()
+		picked.append(next)
+		open.erase(next)
+	return picked
 
 
 func learn(upgrade: Upgrade) -> void:
+	var step := upgrade.after(taken.get(upgrade, 0))
 	taken[upgrade] = taken.get(upgrade, 0) + 1
-	player.learn(upgrade)
+	player.learn(upgrade, step)
 
 
 func _can_take(upgrade: Upgrade) -> bool:
+	if not upgrade.opened() or upgrade.job not in [&"", player.job.id]:
+		return false
 	if upgrade.kind == Upgrade.Kind.MEND:
 		return player.health.left < player.health.most
-	return upgrade.most == 0 or taken.get(upgrade, 0) < upgrade.most
+	return upgrade.steps.is_empty() or upgrade.after(taken.get(upgrade, 0)) != null

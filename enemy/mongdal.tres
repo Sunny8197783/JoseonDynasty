@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="GhostData" load_steps=18 format=3]
+
+[ext_resource type="Script" path="res://enemy/ghost_data.gd" id="1"]
+[ext_resource type="Script" path="res://enemy/charge_habit.gd" id="8"]
+[ext_resource type="Texture2D" path="res://enemy/mongdal_walk1.png" id="p0"]
+[ext_resource type="Texture2D" path="res://enemy/mongdal_walk2.png" id="p1"]
+[ext_resource type="Texture2D" path="res://enemy/mongdal_walk3.png" id="p2"]
+[ext_resource type="Texture2D" path="res://enemy/mongdal_walk4.png" id="p3"]
+[ext_resource type="Texture2D" path="res://enemy/mongdal_walk5.png" id="p4"]
+[ext_resource type="Texture2D" path="res://enemy/mongdal_walk6.png" id="p5"]
+[ext_resource type="Texture2D" path="res://enemy/mongdal_walk7.png" id="p6"]
+[ext_resource type="Texture2D" path="res://enemy/mongdal_walk8.png" id="p7"]
+[ext_resource type="Texture2D" path="res://enemy/mongdal_crouch.png" id="p8"]
+[ext_resource type="Texture2D" path="res://enemy/mongdal_dash.png" id="p9"]
+[ext_resource type="Texture2D" path="res://enemy/mongdal_dash2.png" id="p10"]
+[ext_resource type="Texture2D" path="res://enemy/mongdal_skid.png" id="p11"]
+[ext_resource type="Texture2D" path="res://enemy/mongdal_drift.png" id="p12"]
+[ext_resource type="Texture2D" path="res://enemy/mongdal_reel.png" id="p13"]
+
+[sub_resource type="Resource" id="habit"]
+script = ExtResource("8")
+every = 4.2
+reach = 330.0
+windup = 0.65
+
+[resource]
+script = ExtResource("1")
+title = "몽달귀신"
+hint = "돌진한다"
+health = 18.0
+speed = 150.0
+experience = 0.8
+weight = 1.0
+radius = 18.0
+picture_scale = 0.37
+floats = false
+stride = 13.0
+habit = SubResource("habit")
+walk = Array[Texture2D]([ExtResource("p0"), ExtResource("p1"), ExtResource("p2"), ExtResource("p3"), ExtResource("p4"), ExtResource("p5"), ExtResource("p6"), ExtResource("p7")])
+acts = Dictionary[StringName, Array]({
+&"ready": [ExtResource("p8")],
+&"strike": [ExtResource("p9"), ExtResource("p10")],
+&"skid": [ExtResource("p11")]
+})
+drift = ExtResource("p12")
+reel = ExtResource("p13")

@@ -4,6 +4,8 @@ extends Node2D
 
 const LINGER := 0.20
 const GLINT := 0.16
+## 번쩍임을 껐을 때의 짙기
+const SOFT := 0.3
 
 var _cut: Tween
 var _shine: Tween
@@ -21,7 +23,7 @@ func cut() -> void:
 	if _cut:
 		_cut.kill()
 	_line.scale = Vector2(1.0, 1.0)
-	_line.modulate.a = 1.0
+	_line.modulate.a = 1.0 if Settings.flash else SOFT
 	_line.show()
 	_cut = create_tween().set_parallel()
 	_cut.tween_property(_line, ^"scale", Vector2(1.12, 0.72), LINGER).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_EXPO)
@@ -35,7 +37,7 @@ func click() -> void:
 		_shine.kill()
 	_glint.scale = Vector2.ONE * 0.3
 	_glint.rotation = 0.0
-	_glint.show()
+	_glint.visible = Settings.flash
 	_shine = create_tween()
 	_shine.tween_property(_glint, ^"scale", Vector2.ONE * 1.1, GLINT * 0.35)
 	_shine.tween_property(_glint, ^"scale", Vector2.ZERO, GLINT * 0.65)

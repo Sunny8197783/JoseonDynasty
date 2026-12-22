@@ -41,7 +41,8 @@ func unroll(upgrade: Upgrade, have: int, home: Vector2, after: float) -> void:
 	z_index = 0
 	_picture.texture = upgrade.picture
 	_title.text = upgrade.title
-	_line.text = upgrade.line
+	var step := upgrade.after(have)
+	_line.text = step.line if step else upgrade.line
 	_dots.queue_redraw()
 	pivot_offset = Vector2(size.x * 0.5, 0.0)
 	scale = Vector2(1.0, 0.06)
@@ -83,10 +84,10 @@ func _begin() -> Tween:
 
 ## 까만 점은 익힌 만큼, 붉은 고리는 이번에 채울 자리
 func _draw_dots() -> void:
-	if _upgrade == null or _upgrade.most < 2:
+	if _upgrade == null or _upgrade.steps.size() < 2:
 		return
-	for i in _upgrade.most:
-		var at := Vector2(size.x * 0.5 + (i - (_upgrade.most - 1) * 0.5) * DOT_STEP, DOT * 2.0)
+	for i in _upgrade.steps.size():
+		var at := Vector2(size.x * 0.5 + (i - (_upgrade.steps.size() - 1) * 0.5) * DOT_STEP, DOT * 2.0)
 		if i < _have:
 			_dots.draw_circle(at, DOT, INK, true, -1.0, true)
 		else:

@@ -1,0 +1,192 @@
+[gd_scene load_steps=21 format=3]
+
+[ext_resource type="Script" path="res://menu/main_menu.gd" id="1"]
+[ext_resource type="Shader" path="res://menu/split.gdshader" id="2"]
+[ext_resource type="PackedScene" path="res://menu/menu_panel.tscn" id="3"]
+[ext_resource type="Script" path="res://menu/menu_entry.gd" id="4"]
+[ext_resource type="Resource" path="res://menu/entries/start.tres" id="5"]
+[ext_resource type="Resource" path="res://menu/entries/settings.tres" id="6"]
+[ext_resource type="Resource" path="res://menu/entries/quit.tres" id="7"]
+[ext_resource type="Resource" path="res://menu/entries/jobs.tres" id="17"]
+[ext_resource type="FontFile" path="res://ui/font/NanumBrushScript-Regular.ttf" id="8"]
+[ext_resource type="Script" path="res://menu/corner_row.gd" id="9"]
+[ext_resource type="Script" path="res://menu/cut_line.gd" id="10"]
+[ext_resource type="Texture2D" path="res://menu/boss_shadow.png" id="11"]
+[ext_resource type="Texture2D" path="res://enemy/cheonyeo_drift.png" id="12"]
+[ext_resource type="Texture2D" path="res://enemy/dalgyal_drift.png" id="13"]
+[ext_resource type="Texture2D" path="res://enemy/mongdal_drift.png" id="14"]
+[ext_resource type="AudioStream" path="res://enemy/sound/swing_1.wav" id="15"]
+[ext_resource type="AudioStream" path="res://enemy/sound/kill_1.wav" id="16"]
+
+[ext_resource type="Script" path="res://menu/stage_sign.gd" id="18"]
+[ext_resource type="Texture2D" path="res://ui/scroll.png" id="19"]
+
+[sub_resource type="ShaderMaterial" id="split"]
+shader = ExtResource("2")
+
+[node name="Menu" type="CanvasLayer"]
+layer = 4
+script = ExtResource("1")
+start = ExtResource("5")
+
+[node name="Shadow" type="Sprite2D" parent="."]
+position = Vector2(790, 300)
+self_modulate = Color(1, 1, 1, 0.8)
+scale = Vector2(0.86, 0.86)
+texture = ExtResource("11")
+
+[node name="Page" type="CanvasGroup" parent="."]
+material = SubResource("split")
+fit_margin = 260.0
+clear_margin = 260.0
+
+[node name="Board" type="Control" parent="Page"]
+offset_right = 1280.0
+offset_bottom = 720.0
+mouse_filter = 2
+
+[node name="Ghosts" type="Node2D" parent="Page/Board"]
+
+[node name="Cheonyeo" type="Sprite2D" parent="Page/Board/Ghosts"]
+position = Vector2(690, 430)
+modulate = Color(1, 1, 1, 0.75)
+texture = ExtResource("12")
+
+[node name="Mongdal" type="Sprite2D" parent="Page/Board/Ghosts"]
+position = Vector2(1090, 500)
+modulate = Color(1, 1, 1, 0.8)
+texture = ExtResource("14")
+
+[node name="Dalgyal" type="Sprite2D" parent="Page/Board/Ghosts"]
+position = Vector2(880, 580)
+modulate = Color(1, 1, 1, 0.85)
+scale = Vector2(0.7, 0.7)
+texture = ExtResource("13")
+
+[node name="Title" type="Label" parent="Page/Board"]
+layout_mode = 1
+anchors_preset = -1
+offset_left = 60.0
+offset_top = 34.0
+offset_right = 620.0
+offset_bottom = 400.0
+theme_override_colors/font_color = Color(0.11, 0.098, 0.115, 1)
+theme_override_colors/font_outline_color = Color(0.11, 0.098, 0.115, 1)
+theme_override_constants/line_spacing = -48
+theme_override_constants/outline_size = 5
+theme_override_fonts/font = ExtResource("8")
+theme_override_font_sizes/font_size = 200
+text = "수묵
+무당"
+
+[node name="Sign" type="Control" parent="Page/Board"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -300.0
+offset_top = 14.0
+offset_right = -50.0
+offset_bottom = 324.0
+script = ExtResource("18")
+
+[node name="Sheet" type="NinePatchRect" parent="Page/Board/Sign"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 2.0
+anchor_bottom = 2.0
+scale = Vector2(0.5, 0.5)
+mouse_filter = 2
+texture = ExtResource("19")
+patch_margin_left = 72
+patch_margin_top = 112
+patch_margin_right = 72
+patch_margin_bottom = 112
+
+[node name="Word" type="Label" parent="Page/Board/Sign"]
+layout_mode = 0
+offset_left = 10.0
+offset_top = 50.0
+offset_right = 240.0
+offset_bottom = 88.0
+theme_override_colors/font_color = Color(0.11, 0.098, 0.115, 1)
+theme_override_colors/font_outline_color = Color(0.11, 0.098, 0.115, 1)
+theme_override_fonts/font = ExtResource("8")
+theme_override_font_sizes/font_size = 34
+text = "스테이지"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Number" type="Label" parent="Page/Board/Sign"]
+layout_mode = 0
+offset_left = 10.0
+offset_top = 80.0
+offset_right = 240.0
+offset_bottom = 176.0
+theme_override_colors/font_color = Color(0.11, 0.098, 0.115, 1)
+theme_override_colors/font_outline_color = Color(0.11, 0.098, 0.115, 1)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("8")
+theme_override_font_sizes/font_size = 104
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Title" type="Label" parent="Page/Board/Sign"]
+layout_mode = 0
+offset_left = 10.0
+offset_top = 168.0
+offset_right = 240.0
+offset_bottom = 216.0
+theme_override_colors/font_color = Color(0.11, 0.098, 0.115, 1)
+theme_override_colors/font_outline_color = Color(0.11, 0.098, 0.115, 1)
+theme_override_fonts/font = ExtResource("8")
+theme_override_font_sizes/font_size = 48
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Record" type="Label" parent="Page/Board/Sign"]
+layout_mode = 0
+offset_left = 10.0
+offset_top = 214.0
+offset_right = 240.0
+offset_bottom = 250.0
+theme_override_colors/font_color = Color(0.11, 0.098, 0.115, 1)
+theme_override_colors/font_outline_color = Color(0.11, 0.098, 0.115, 1)
+theme_override_fonts/font = ExtResource("8")
+theme_override_font_sizes/font_size = 30
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Settings" type="Control" parent="Page/Board"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -164.0
+offset_top = -64.0
+offset_right = -34.0
+offset_bottom = -20.0
+script = ExtResource("9")
+words = "설정   Esc"
+
+[node name="Panel" parent="Page/Board" instance=ExtResource("3")]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+entries = Array[ExtResource("4")]([ExtResource("5"), ExtResource("17"), ExtResource("6"), ExtResource("7")])
+on_escape = ExtResource("6")
+
+[node name="Line" type="Node2D" parent="."]
+visible = false
+script = ExtResource("10")
+
+[node name="Swing" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("15")
+volume_db = -8.0
+
+[node name="Slash" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("16")
+volume_db = -5.0

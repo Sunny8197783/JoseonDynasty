@@ -2,12 +2,19 @@ class_name Run
 extends CanvasLayer
 ## 한 판의 처음과 끝, 그리고 화면 표시. 쓰러지면 먹이 덮이고, 새벽까지 버티면 해가 뜬다. 어느 쪽이든 바로 다시 시작한다.
 
+## 판이 끝났다(쓰러졌거나 새벽을 봤다).
+signal ended
+## 먹이 다 덮였다. 이제 다시 불러오면 된다. home이면 메인 화면으로, 아니면 한 판 더
+signal left(home: bool)
+
 ## 쓰러지고 나서 먹이 덮이기까지, 글씨가 나오기까지의 시간
 const VEIL_AFTER := 0.75
 const WORDS_AFTER := 1.5
 ## 한 번에 펼치는 카드 수와, 고르고 돌아온 뒤 맞지 않는 시간
 const OFFER := 3
 const SHELTER := 0.9
+## 보스가 쓰러지는 모습을 다 본 뒤에 카드를 펼친다.
+const SAVOR := 1.6
 ## 조작 안내가 떠 있는 시간
 const HINT_SECONDS := 7.0
 ## 새벽이 온 뒤 글씨가 나오기까지, 귀신 떼를 알리는 말이 떠 있는 시간
@@ -24,9 +31,11 @@ static var _hint_seen := false
 @export var souls: Souls
 @export var night: Night
 
+var _begun := false
 var _over := false
 var _can_retry := false
 var _levels_waiting := 0
+var _savoring := false
 var _shown_second := -1
 var _shown_felled := -1
 
@@ -44,6 +53,7 @@ var _shown_felled := -1
 @onready var _dawn: Control = $Dawn
 @onready var _sun: TextureRect = $Dawn/Sun
 @onready var _warning: Label = $Hud/Warning
+@onready var _boss_bar: BossBar = $Hud/Boss
 
 
 func _ready() -> void:
@@ -56,16 +66,46 @@ func _ready() -> void:
 	_cards.chosen.connect(_on_chosen)
 	night.warned.connect(_on_warned)
 	night.dawned.connect(_on_dawned)
+	ghosts.boss_came.connect(_boss_bar.watch)
+	ghosts.boss_fell.connect(_on_boss_fell)
 	_warning.modulate.a = 0.0
 	_ending.hide()
+	_hud.modulate.a = 0.0
+	_hint.hide()
+	for home: MenuRow in [$Ending/Home, $Dawn/Home]:
+		home.pressed.connect(_choose_next.bind(true))
+
+
+## 판을 시작한다. 이미 화면이 열려 있으면 그대로 이어서 시작한다.
+func begin() -> void:
+	_begun = true
+	_portrait.texture = player.job.face
+	_life.fill(player.health.most, player.health.left)      # 시작하기 직전에 목숨이 늘었을 수 있다
 	_hint.visible = not _hint_seen
 	_hint_seen = true
 	for shown: CanvasItem in [_hud, _hint]:      # 먹이 걷힌 뒤에 나타난다
 		shown.modulate.a = 0.0
 		_fade(shown, 1.0, 0.4, 0.7)
-	get_tree().create_timer(HINT_SECONDS).timeout.connect(_fade.bind(_hint, 0.0, 0.8))
-	_veil.put.call_deferred(_player_on_screen())
+	get_tree().create_timer(HINT_SECONDS, false).timeout.connect(_fade.bind(_hint, 0.0, 0.8))
+	if not _veil.opened:
+		uncover()
+
+
+## 덮인 먹을 걷는다.
+func uncover() -> void:
+	_veil.put.call_deferred(get_viewport().get_visible_rect().size * 0.5)
 	_veil.open()
+
+
+## 한창 싸우는 중인가. 이때만 멈출 수 있다.
+func live() -> bool:
+	return _begun and not _over and not get_tree().paused
+
+
+## 먹으로 덮고 이 판을 떠난다.
+func leave(home: bool) -> void:
+	await _veil.shut(night.over or not _over)
+	left.emit(home)
 
 
 func _process(_delta: float) -> void:
@@ -81,11 +121,19 @@ func _process(_delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _can_retry and event.is_action_pressed(&"again"):
-		_can_retry = false
-		_fade(_dawn if night.over else _ending, 0.0, 0.2)
-		await _veil.shut(night.over)
-		get_tree().reload_current_scene()
+	if event.is_action_pressed(&"again"):
+		_choose_next(false)
+	elif event.is_action_pressed(&"escape"):
+		_choose_next(true)
+
+
+## 결과를 보고 나서 한 판 더 하거나 메인 화면으로 간다.
+func _choose_next(home: bool) -> void:
+	if not _can_retry:
+		return
+	_can_retry = false
+	_fade(_dawn if night.over else _ending, 0.0, 0.2)
+	leave(home)
 
 
 ## 레벨이 올랐다. 싸움을 멈추고 카드를 펼친다.
@@ -94,11 +142,20 @@ func _on_leveled(level: int) -> void:
 	if _over:
 		return
 	_levels_waiting += 1
-	if not get_tree().paused:
+	if not get_tree().paused and not _savoring:
+		_open_cards()
+
+
+func _on_boss_fell(_at: Vector2) -> void:
+	_savoring = true
+	await get_tree().create_timer(SAVOR, false).timeout
+	_savoring = false
+	if _levels_waiting > 0 and not _over:
 		_open_cards()
 
 
 func _open_cards() -> void:
+	_hint.hide()      # 카드 아래의 안내와 겹치지 않게
 	var offer := growth.offer(OFFER)
 	if offer.is_empty():      # 다 익혔다
 		_levels_waiting = 0
@@ -106,6 +163,7 @@ func _open_cards() -> void:
 	get_tree().paused = true
 	_time.hide()      # 카드 제목과 겹치지 않게
 	_warning.hide()
+	_boss_bar.hide()
 	_cards.open(offer, growth.taken)
 
 
@@ -119,6 +177,7 @@ func _on_chosen(upgrade: Upgrade) -> void:
 		return
 	_time.show()
 	_warning.show()
+	_boss_bar.show()
 	player.shelter(SHELTER)
 	ghosts.burst()
 
@@ -150,6 +209,7 @@ func _on_mended(left: int) -> void:
 
 func _on_emptied() -> void:
 	_over = true
+	ended.emit()
 	camera.close_in(1.6)
 	await get_tree().create_timer(VEIL_AFTER, true, false, true).timeout
 	_veil.close_around()
@@ -174,6 +234,7 @@ func _on_warned(words: String) -> void:
 ## 새벽까지 버텼다. 귀신이 스러지고 해가 떠오른다.
 func _on_dawned() -> void:
 	_over = true
+	ended.emit()
 	souls.fade_away()
 	_veil.calm()
 	camera.close_in(2.2)

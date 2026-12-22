@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="MenuEntry" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://menu/menu_entry.gd" id="1"]
+[ext_resource type="PackedScene" path="res://menu/stage_screen.tscn" id="2"]
+
+[resource]
+script = ExtResource("1")
+title = "시작하기"
+screen = ExtResource("2")
+after_first_night = false
+desktop_only = false

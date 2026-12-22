@@ -1,0 +1,75 @@
+[gd_resource type="Resource" script_class="GhostData" load_steps=33 format=3]
+
+[ext_resource type="Script" path="res://enemy/ghost_data.gd" id="1"]
+[ext_resource type="Script" path="res://enemy/boss_habit.gd" id="8"]
+[ext_resource type="Resource" path="res://enemy/subi.tres" id="9"]
+[ext_resource type="Texture2D" path="res://enemy/dueok_walk1.png" id="p0"]
+[ext_resource type="Texture2D" path="res://enemy/dueok_walk2.png" id="p1"]
+[ext_resource type="Texture2D" path="res://enemy/dueok_walk3.png" id="p2"]
+[ext_resource type="Texture2D" path="res://enemy/dueok_walk4.png" id="p3"]
+[ext_resource type="Texture2D" path="res://enemy/dueok_walk5.png" id="p4"]
+[ext_resource type="Texture2D" path="res://enemy/dueok_walk6.png" id="p5"]
+[ext_resource type="Texture2D" path="res://enemy/dueok_walk7.png" id="p6"]
+[ext_resource type="Texture2D" path="res://enemy/dueok_walk8.png" id="p7"]
+[ext_resource type="Texture2D" path="res://enemy/dueok_raise1.png" id="p8"]
+[ext_resource type="Texture2D" path="res://enemy/dueok_raise.png" id="p9"]
+[ext_resource type="Texture2D" path="res://enemy/dueok_slam1.png" id="p10"]
+[ext_resource type="Texture2D" path="res://enemy/dueok_slam.png" id="p11"]
+[ext_resource type="Texture2D" path="res://enemy/dueok_rise.png" id="p12"]
+[ext_resource type="Texture2D" path="res://enemy/dueok_sweep1.png" id="p13"]
+[ext_resource type="Texture2D" path="res://enemy/dueok_sweep2.png" id="p14"]
+[ext_resource type="Texture2D" path="res://enemy/dueok_sweep3.png" id="p15"]
+[ext_resource type="Texture2D" path="res://enemy/dueok_stomp1.png" id="p16"]
+[ext_resource type="Texture2D" path="res://enemy/dueok_stomp2.png" id="p17"]
+[ext_resource type="Texture2D" path="res://enemy/dueok_crouch.png" id="p18"]
+[ext_resource type="Texture2D" path="res://enemy/dueok_run1.png" id="p19"]
+[ext_resource type="Texture2D" path="res://enemy/dueok_run2.png" id="p20"]
+[ext_resource type="Texture2D" path="res://enemy/dueok_skid.png" id="p21"]
+[ext_resource type="Texture2D" path="res://enemy/dueok_leap.png" id="p22"]
+[ext_resource type="Texture2D" path="res://enemy/dueok_roar1.png" id="p23"]
+[ext_resource type="Texture2D" path="res://enemy/dueok_roar2.png" id="p24"]
+[ext_resource type="Texture2D" path="res://enemy/dueok_roar3.png" id="p25"]
+[ext_resource type="Texture2D" path="res://enemy/dueok_drift.png" id="p26"]
+[ext_resource type="Texture2D" path="res://enemy/dueok_reel.png" id="p27"]
+
+[sub_resource type="Resource" id="habit"]
+script = ExtResource("8")
+every = 2.3
+reach = 640.0
+windup = 1.05
+fury = 0.6
+servants = ExtResource("9")
+
+[resource]
+script = ExtResource("1")
+title = "두억시니"
+hint = "땅을 부순다"
+health = 290.0
+speed = 105.0
+experience = 60.0
+weight = 40.0
+radius = 58.0
+picture_scale = 0.44
+foot = Vector2(360, 630)
+floats = false
+boss = true
+stride = 13.0
+habit = SubResource("habit")
+walk = Array[Texture2D]([ExtResource("p0"), ExtResource("p1"), ExtResource("p2"), ExtResource("p3"), ExtResource("p4"), ExtResource("p5"), ExtResource("p6"), ExtResource("p7")])
+acts = Dictionary[StringName, Array]({
+&"slam_ready": [ExtResource("p8"), ExtResource("p9")],
+&"slam": [ExtResource("p10"), ExtResource("p11")],
+&"rise": [ExtResource("p12")],
+&"sweep_ready": [ExtResource("p13")],
+&"sweep": [ExtResource("p14"), ExtResource("p15")],
+&"stomp_ready": [ExtResource("p16")],
+&"stomp": [ExtResource("p17")],
+&"crouch": [ExtResource("p18")],
+&"run": [ExtResource("p19"), ExtResource("p20")],
+&"skid": [ExtResource("p21")],
+&"leap": [ExtResource("p22")],
+&"roar_ready": [ExtResource("p23")],
+&"roar": [ExtResource("p24"), ExtResource("p25")]
+})
+drift = ExtResource("p26")
+reel = ExtResource("p27")

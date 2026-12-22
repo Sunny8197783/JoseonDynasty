@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="GhostData" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://enemy/ghost_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://enemy/subi_drift.png" id="2"]
+[ext_resource type="Texture2D" path="res://enemy/subi_reel.png" id="3"]
+
+[resource]
+script = ExtResource("1")
+title = "잡귀"
+hint = "달려든다"
+health = 6.0
+speed = 200.0
+experience = 0.3
+weight = 0.4
+radius = 13.0
+picture_scale = 0.22
+drift = ExtResource("2")
+reel = ExtResource("3")

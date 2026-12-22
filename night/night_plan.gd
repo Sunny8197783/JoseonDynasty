@@ -7,5 +7,7 @@ extends Resource
 ## 이른 차례로 적는다.
 @export var hours: Array[NightHour] = []
 @export var events: Array[NightEvent] = []
+## 보통 귀신에 섞여 나오는 귀신들
+@export var guests: Array[NightGuest] = []
 ## 밤이 깊었다가 밝아 오는 빛깔
 @export var sky: Gradient

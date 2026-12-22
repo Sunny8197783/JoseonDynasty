@@ -20,6 +20,7 @@ var over := false
 var _hour := 0
 var _next_warning := 0
 var _next_event := 0
+var _next_guest := 0
 
 @onready var _drum: AudioStreamPlayer = $Drum
 @onready var _bell: AudioStreamPlayer = $Bell
@@ -64,6 +65,9 @@ func _set_pace() -> void:
 	ghosts.crowd = roundi(lerpf(from.crowd, to.crowd, part))
 	ghosts.toughness = lerpf(from.toughness, to.toughness, part)
 	ghosts.haste = lerpf(from.haste, to.haste, part)
+	if _next_guest < plan.guests.size() and seconds >= plan.guests[_next_guest].at:
+		ghosts.guests.append(plan.guests[_next_guest])
+		_next_guest += 1
 
 
 func _run_events() -> void:

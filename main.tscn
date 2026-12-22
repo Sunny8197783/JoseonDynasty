@@ -1,4 +1,4 @@
-[gd_scene load_steps=39 format=3]
+[gd_scene load_steps=54 format=3]
 
 [ext_resource type="Script" path="res://player/player.gd" id="1"]
 [ext_resource type="Script" path="res://demo.gd" id="2"]
@@ -16,7 +16,6 @@
 [ext_resource type="Texture2D" path="res://player/glint.png" id="15"]
 [ext_resource type="Script" path="res://player/ink_marks.gd" id="17"]
 [ext_resource type="Script" path="res://enemy/ghost_pack.gd" id="18"]
-[ext_resource type="Resource" path="res://enemy/dalgyal.tres" id="19"]
 [ext_resource type="Script" path="res://enemy/impact.gd" id="20"]
 [ext_resource type="Script" path="res://map/arena.gd" id="21"]
 [ext_resource type="Script" path="res://player/follow_camera.gd" id="22"]
@@ -34,13 +33,34 @@
 [ext_resource type="Resource" path="res://growth/talismans.tres" id="44"]
 [ext_resource type="Resource" path="res://growth/fast_feet.tres" id="45"]
 [ext_resource type="Resource" path="res://growth/mend.tres" id="46"]
+[ext_resource type="Resource" path="res://growth/bell.tres" id="47"]
+[ext_resource type="Resource" path="res://growth/fan.tres" id="48"]
+[ext_resource type="Resource" path="res://growth/heaven.tres" id="w1"]
+[ext_resource type="Resource" path="res://growth/knives.tres" id="w2"]
+[ext_resource type="Resource" path="res://growth/totem.tres" id="w3"]
+[ext_resource type="Resource" path="res://growth/tiger.tres" id="w4"]
+[ext_resource type="Resource" path="res://growth/big_bolt.tres" id="w5"]
+[ext_resource type="Resource" path="res://growth/fast_bell.tres" id="w6"]
+[ext_resource type="Resource" path="res://growth/more_bolts.tres" id="w7"]
+[ext_resource type="Resource" path="res://player/jobs.tres" id="jobs"]
+[ext_resource type="Script" path="res://enemy/omens.gd" id="60"]
+[ext_resource type="Script" path="res://enemy/tears.gd" id="61"]
 [ext_resource type="Script" path="res://night/night.gd" id="50"]
-[ext_resource type="Resource" path="res://night/first_night.tres" id="51"]
 [ext_resource type="AudioStream" path="res://night/sound/drum.wav" id="52"]
 [ext_resource type="AudioStream" path="res://night/sound/bell.wav" id="53"]
 
+[ext_resource type="Script" path="res://main.gd" id="70"]
+[ext_resource type="Resource" path="res://night/stages.tres" id="71"]
+[ext_resource type="PackedScene" path="res://menu/main_menu.tscn" id="72"]
+[ext_resource type="PackedScene" path="res://menu/pause.tscn" id="73"]
+[ext_resource type="Script" path="res://demo_menu.gd" id="74"]
+[ext_resource type="PackedScene" path="res://menu/intro.tscn" id="75"]
+
 [node name="Main" type="Node2D"]
 y_sort_enabled = true
+script = ExtResource("70")
+stages = ExtResource("71")
+jobs = ExtResource("jobs")
 
 [node name="Arena" type="Node2D" parent="."]
 script = ExtResource("21")
@@ -142,18 +162,25 @@ script = ExtResource("6")
 [node name="Growth" type="Node" parent="." node_paths=PackedStringArray("player")]
 script = ExtResource("31")
 player = NodePath("../Player")
-choices = Array[ExtResource("33")]([ExtResource("40"), ExtResource("41"), ExtResource("42"), ExtResource("43"), ExtResource("44"), ExtResource("45"), ExtResource("46")])
+choices = Array[ExtResource("33")]([ExtResource("40"), ExtResource("41"), ExtResource("42"), ExtResource("43"), ExtResource("44"), ExtResource("45"), ExtResource("46"), ExtResource("47"), ExtResource("48"), ExtResource("w1"), ExtResource("w2"), ExtResource("w3"), ExtResource("w4"), ExtResource("w5"), ExtResource("w6"), ExtResource("w7")])
 
-[node name="Ghosts" type="Node2D" parent="." node_paths=PackedStringArray("player", "arena", "camera")]
+[node name="Omens" type="Node2D" parent="."]
+script = ExtResource("60")
+
+[node name="Tears" type="Node2D" parent="." node_paths=PackedStringArray("player")]
+script = ExtResource("61")
+player = NodePath("../Player")
+
+[node name="Ghosts" type="Node2D" parent="." node_paths=PackedStringArray("player", "arena", "camera", "omens", "tears")]
 script = ExtResource("18")
 player = NodePath("../Player")
 arena = NodePath("../Arena")
 camera = NodePath("../Player/Camera")
-kind = ExtResource("19")
+omens = NodePath("../Omens")
+tears = NodePath("../Tears")
 
 [node name="Night" type="CanvasModulate" parent="." node_paths=PackedStringArray("player", "ghosts")]
 script = ExtResource("50")
-plan = ExtResource("51")
 player = NodePath("../Player")
 ghosts = NodePath("../Ghosts")
 
@@ -191,6 +218,20 @@ camera = NodePath("../Player/Camera")
 growth = NodePath("../Growth")
 souls = NodePath("../Souls")
 night = NodePath("../Night")
+
+[node name="Intro" parent="." instance=ExtResource("75")]
+
+[node name="Menu" parent="." node_paths=PackedStringArray("player", "body", "flash", "camera") instance=ExtResource("72")]
+player = NodePath("../Player")
+body = NodePath("../Player/Body")
+flash = NodePath("../Player/Body/Lean/Flash")
+camera = NodePath("../Player/Camera")
+
+[node name="Pause" parent="." node_paths=PackedStringArray("run") instance=ExtResource("73")]
+run = NodePath("../Run")
+
+[node name="DemoMenu" type="Node" parent="."]
+script = ExtResource("74")
 
 [node name="Demo" type="Node" parent="." node_paths=PackedStringArray("player", "ghosts", "run", "souls")]
 script = ExtResource("2")

@@ -5,6 +5,8 @@ extends Node
 const SWINGS: Array[AudioStream] = [preload("res://enemy/sound/swing_1.wav"), preload("res://enemy/sound/swing_2.wav"), preload("res://enemy/sound/swing_3.wav")]
 const HITS: Array[AudioStream] = [preload("res://enemy/sound/hit_1.wav"), preload("res://enemy/sound/hit_2.wav"), preload("res://enemy/sound/hit_3.wav")]
 const KILLS: Array[AudioStream] = [preload("res://enemy/sound/kill_1.wav"), preload("res://enemy/sound/kill_2.wav"), preload("res://enemy/sound/kill_3.wav")]
+const SLAM := preload("res://enemy/sound/slam.wav")
+const BOSS := preload("res://enemy/sound/boss.wav")
 const VOICES := 8
 ## 멈춘 동안의 시간 빠르기와 멈추는 시간(초). 여럿을 한꺼번에 베어도 움직임이 뚝뚝 끊기지 않게 REST만큼 쉰다.
 const FROZEN := 0.04
@@ -17,6 +19,7 @@ const REST := 0.30
 const HIT_KICK := 4.0
 const KILL_KICK := 9.0
 const HURT_KICK := 17.0
+const QUAKE_KICK := 22.0
 const SETTLE := 15.0
 const RATTLE := 62.0
 const SOUND_GAP := 0.045
@@ -47,6 +50,10 @@ func _ready() -> void:
 	player.slashed.connect(_on_slashed)
 	ghosts.struck.connect(_on_struck)
 	player.hurt.connect(_on_hurt)
+	ghosts.quaked.connect(_on_quaked)
+	player.arsenal.pounded.connect(_on_pounded)
+	ghosts.boss_came.connect(func(_boss: Ghost) -> void: _play([BOSS], -3.0))
+	ghosts.boss_fell.connect(_on_boss_fell)
 
 
 func _exit_tree() -> void:
@@ -63,7 +70,7 @@ func _process(delta: float) -> void:
 		if _stop <= 0.0:
 			Engine.time_scale = 1.0
 	var push := (_kick * exp(-_since_kick * SETTLE) * cos(_since_kick * RATTLE)).round()
-	camera.offset = -push
+	camera.offset = -push if Settings.shake else Vector2.ZERO
 
 
 func _on_slashed() -> void:
@@ -92,6 +99,40 @@ func _on_hurt(push: Vector2) -> void:
 	_rest = REST
 	Engine.time_scale = FROZEN
 	_play(KILLS if player.fallen() else HITS, -4.0, 0.62)
+
+
+## 장승처럼 무거운 것이 떨어졌다. 소리는 그쪽에서 낸다.
+func _on_pounded(strength: float) -> void:
+	_kick = Vector2(0.0, QUAKE_KICK * strength)
+	_since_kick = 0.0
+
+
+## 보스가 바닥을 울렸다.
+func _on_quaked(strength: float) -> void:
+	var kick := Vector2(0.25, 1.0) * QUAKE_KICK * strength
+	if strength < 0.3:      # 보스의 발걸음
+		if kick.length() > _kick.length() * exp(-_since_kick * SETTLE):
+			_kick = kick
+			_since_kick = 0.0
+		_play([SLAM], -17.0, 0.7)
+		return
+	_kick = kick
+	_since_kick = 0.0
+	if strength > 0.7:
+		_play([SLAM], -3.0)
+	elif strength > 0.45:
+		_play([BOSS], -3.0, 0.85)
+	else:
+		_play(SWINGS, -4.0, 0.5)
+
+
+func _on_boss_fell(_at: Vector2) -> void:
+	_kick = Vector2(0.0, QUAKE_KICK)
+	_since_kick = 0.0
+	_stop = FALL_STOP
+	_rest = REST
+	Engine.time_scale = FROZEN
+	_play([SLAM], -1.0, 0.8)
 
 
 func _play(sounds: Array[AudioStream], volume: float, pitch := 1.0) -> void:

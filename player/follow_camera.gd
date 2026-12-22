@@ -5,8 +5,14 @@ extends Camera2D
 const FOLLOW := 9.0
 ## 쓰러졌을 때 확대하는 배수
 const CLOSE := 1.35
+## 메인 화면에서 주인공을 크게 보는 배수
+const PORTRAIT := 2.4
+## 주인공 발에서 화면 가운데까지
+const HOME := Vector2(0, -30)
 
 @export var arena: Arena
+
+var _back: Tween
 
 
 func _ready() -> void:
@@ -18,6 +24,29 @@ func _ready() -> void:
 	limit_bottom = int(limit.end.y)
 	position_smoothing_enabled = true
 	position_smoothing_speed = FOLLOW
+	reset_smoothing()
+
+
+## 주인공을 크게 보며, 발이 화면의 at에 오게 한다.
+func look_close(at: Vector2) -> void:
+	zoom = Vector2.ONE * PORTRAIT
+	position = (get_viewport_rect().size * 0.5 - at) / PORTRAIT
+	reset_smoothing()
+
+
+## 싸우는 자리로 물러난다.
+func pull_back(seconds: float, after: float) -> void:
+	_back = create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+	_back.tween_property(self, "zoom", Vector2.ONE, seconds).set_delay(after)
+	_back.tween_property(self, "position", HOME, seconds).set_delay(after)
+
+
+## 물러나는 중이면 바로 자리에 선다.
+func arrive() -> void:
+	if _back:
+		_back.kill()
+	zoom = Vector2.ONE
+	position = HOME
 	reset_smoothing()
 
 

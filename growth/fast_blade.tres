@@ -1,14 +1,62 @@
-[gd_resource type="Resource" script_class="Upgrade" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="Upgrade" load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://growth/upgrade.gd" id="1"]
+[ext_resource type="Script" path="res://growth/growth_step.gd" id="3"]
 [ext_resource type="Texture2D" path="res://growth/fast_blade.png" id="2"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("3")
+line = "더 자주 벤다"
+count = 1
+force = 1.0
+every = 0.92
+size = 1.0
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("3")
+line = "더 자주 벤다"
+count = 1
+force = 1.0
+every = 0.85
+size = 1.0
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("3")
+line = "더 자주 벤다"
+count = 1
+force = 1.0
+every = 0.78
+size = 1.0
+
+[sub_resource type="Resource" id="s3"]
+script = ExtResource("3")
+line = "더 자주 벤다"
+count = 1
+force = 1.0
+every = 0.72
+size = 1.0
+
+[sub_resource type="Resource" id="s4"]
+script = ExtResource("3")
+line = "더 자주 벤다"
+count = 1
+force = 1.0
+every = 0.66
+size = 1.0
+
+[sub_resource type="Resource" id="s5"]
+script = ExtResource("3")
+line = "더 자주 벤다"
+count = 1
+force = 1.0
+every = 0.6
+size = 1.0
 
 [resource]
 script = ExtResource("1")
+id = &"fast_blade"
 kind = 2
 title = "재빠른 칼"
-line = "더 자주 벤다"
 picture = ExtResource("2")
-most = 4
-amount = 0.84
-damage = 0.0
+steps = Array[ExtResource("3")]([SubResource("s0"), SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4"), SubResource("s5")])
+job = &"swordsman"

@@ -9,6 +9,8 @@ uniform float flash : hint_range(0.0, 1.0) = 0.0;
 uniform float slide = 0.0;
 uniform vec2 line = vec2(1.0, 0.0);
 const vec2 WAIST = vec2(0.5, 0.60);
+// 옷자락이 나부끼는 정도. 걷는 귀신은 0
+uniform float sway = 1.0;
 uniform sampler2D blot : repeat_enable, filter_linear;
 
 varying vec4 tint;
@@ -24,8 +26,8 @@ void fragment() {
 	float half_of = sign(dot(UV - WAIST, across) + 0.0001);
 	vec2 at = UV - half_of * (across * slide * 0.42 - line * slide);
 	float whole = slide > 0.0 ? smoothstep(0.0, 0.006, dot(at - WAIST, across) * half_of) : 1.0;
-	at.x += sin(beat - UV.y * 13.0) * (0.022 * low + 0.007 * back);
-	at.y += sin(beat * 1.3 - UV.x * 15.0) * 0.010 * max(low, back);
+	at.x += sin(beat - UV.y * 13.0) * (0.022 * low + 0.007 * back) * sway;
+	at.y += sin(beat * 1.3 - UV.x * 15.0) * 0.010 * max(low, back) * sway;
 	vec4 ink = texture(TEXTURE, at);
 	ink.a *= whole;
 	float grain = texture(blot, UV * 1.7).r;

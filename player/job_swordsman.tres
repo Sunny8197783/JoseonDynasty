@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="Job" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://player/job.gd" id="1"]
+[ext_resource type="Texture2D" path="res://player/ready.png" id="2"]
+[ext_resource type="Texture2D" path="res://ui/portrait.png" id="30"]
+
+[resource]
+script = ExtResource("1")
+id = &"swordsman"
+title = "검객"
+line = "검기를 날려 앞을 벤다"
+portrait = ExtResource("2")
+face = ExtResource("30")
+weapon = 0

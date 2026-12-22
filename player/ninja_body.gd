@@ -40,6 +40,8 @@ const STANCE := 0.4
 const FAR_LEG := Color(0.62, 0.62, 0.66)
 
 var pose := &"idle"
+## 검객이 아니면 그 직업의 그림과 손에 쥔 물건
+var _job: Job
 ## 화면에서 초당 몇 픽셀로 움직이는가
 var speed := 0.0
 
@@ -63,8 +65,6 @@ func _ready() -> void:
 	_picture.offset = -FOOT_IN_PICTURE
 	_sword.offset = -SCABBARD_MOUTH
 	_sword.rotation = GRIPS[pose][1]
-	for part: Sprite2D in _legs[0]:
-		part.modulate = FAR_LEG
 
 
 ## at_once면 돌아서는 모습 없이 바로 뒤집는다.
@@ -84,7 +84,22 @@ func take(new_pose: StringName) -> void:
 	if new_pose == &"run" and not LEG_POSES.has(pose):
 		_cycle = 0.05
 	pose = new_pose
-	_picture.texture = PICTURES[pose]
+	_picture.texture = _picture_of(pose)
+
+
+## 직업의 옷으로 갈아입는다.
+func wear(job: Job) -> void:
+	_job = job
+	_picture.texture = _picture_of(pose)
+	for i in 2:
+		for part: Sprite2D in _legs[i]:
+			part.modulate = job.legs * (FAR_LEG if i == 0 else Color.WHITE)
+	_sword.scale = Vector2.ONE * (job.held_scale if job.held else 1.0)
+	_sword.offset = -(job.held_at if job.held else SCABBARD_MOUTH)
+
+
+func _picture_of(which: StringName) -> Texture2D:
+	return _job.pictures.get(which, PICTURES[which]) if _job else PICTURES[which]
 
 
 ## 몸을 순간적으로 늘리거나 눌러 힘을 준다. 용수철처럼 저절로 돌아온다.
@@ -100,8 +115,9 @@ func knot() -> Vector2:
 
 func _process(delta: float) -> void:
 	_time += delta
-	_spring_speed += ((Vector2.ONE - _spring) * 620.0 - _spring_speed * 30.0) * delta
-	_spring += _spring_speed * delta
+	var step := minf(delta, 1.0 / 30.0)      # 화면이 크게 끊겨도 용수철이 튀어 나가지 않게
+	_spring_speed += ((Vector2.ONE - _spring) * 620.0 - _spring_speed * 30.0) * step
+	_spring += _spring_speed * step
 	_tilt = lerpf(_tilt, 0.0, 1.0 - exp(-14.0 * delta))
 	_turn = move_toward(_turn, _facing, delta * 16.0)
 
@@ -124,7 +140,7 @@ func _process(delta: float) -> void:
 			stepped.emit(true, STRIDE * global_scale.y)
 		elif before < 0.5 and _cycle >= 0.5:
 			stepped.emit(false, STRIDE * global_scale.y)
-	elif pose == &"idle":
+	elif pose in [&"idle", &"ready"]:
 		breath = 0.011 * sin(_time * 2.6)
 		sway = 0.008 * sin(_time * 1.3)
 	_picture.position.y = bob + float(LEG_POSES.get(pose, 0.0))
@@ -138,6 +154,9 @@ func _process(delta: float) -> void:
 
 ## 검은 언제나 검집째 손에 있다. 뽑은 순간에는 빈 검집만 허리에 남는다.
 func _hold_sword(delta: float) -> void:
+	if _job and _job.held:
+		_hold_thing(delta)
+		return
 	_sword.visible = GRIPS.has(pose)
 	if not _sword.visible:
 		return
@@ -147,6 +166,18 @@ func _hold_sword(delta: float) -> void:
 	_sword.position = _picture.position + (grip[0] as Vector2).rotated(_picture.rotation)
 	_sword.rotation = grip[1] if drawn else lerpf(_sword.rotation, grip[1], 1.0 - exp(-SWORD_SWING * delta))
 	_sword.z_index = 1 if pose == &"idle" else 0
+
+
+## 검이 아닌 물건은 자세마다 정해 둔 손에 쥐고, 몸이 튈 때 함께 흔들린다.
+func _hold_thing(delta: float) -> void:
+	_sword.visible = _job.hands.has(pose)
+	if not _sword.visible:
+		return
+	var hand: Vector3 = _job.hands[pose]
+	_sword.texture = _job.held
+	_sword.position = _picture.position + Vector2(hand.x, hand.y).rotated(_picture.rotation)
+	_sword.rotation = lerpf(_sword.rotation, hand.z + _spring_speed.x * 0.06, 1.0 - exp(-SWORD_SWING * delta))
+	_sword.z_index = 1
 
 
 ## 발 하나의 자리를 정하고 무릎을 맞춘다. 앞은 -x.

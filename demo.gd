@@ -4,7 +4,10 @@ extends Node
 ## "-- death" 가만히 맞아 쓰러지고 다시 시작하기("corner"를 더하면 맵 구석에서),
 ## "-- grow" 넋불을 줍고 카드를 고르며 자라기, "-- full" 모든 강화를 익히고 200마리와 싸우기,
 ## "-- night" 새벽까지 한 판 통째로("seed=3"으로 다른 판, "idle"이면 가만히 서 있기), "-- dawn" 새벽 직전부터 끝까지,
-## "-- swarm" 첫 귀신 떼 직전부터, "-- late" 강화를 익히고 깊은 밤부터, "-- crowd mortal" 귀신 200마리에게 정말로 닿아 쓰러지기.
+## "-- swarm" 첫 귀신 떼 직전부터, "-- late" 강화를 익히고 깊은 밤부터, "-- crowd mortal" 귀신 200마리에게 정말로 닿아 쓰러지기,
+## "-- arms" 천벌·신칼·장승·호랑이만 익히고 싸우기("arms=tiger"면 그 하나만), 어느 시험에나 "job=shaman"을 더하면 무당으로,
+## "wise"를 더하면 카드를 아무거나 고르지 않고 익히던 공격을 이어서 고른다.
+## "-- guests" 새 귀신들과 방울·부채, "-- boss" 강화를 익히고 두억시니와 싸우기.
 
 const STEPS := [
 	[2.3, []], [1.5, [&"right"]], [2.2, [&"left"]], [1.0, [&"right", &"up"]], [1.0, [&"back"]], [0.3, []],
@@ -18,6 +21,9 @@ const CROWD_SECONDS := 20.0
 const GROW_SECONDS := 45.0
 const SWARM_SECONDS := 32.0
 const LATE_SECONDS := 40.0
+const GUESTS_SECONDS := 24.0
+const BOSS_SECONDS := 50.0
+const ARMS_SECONDS := 20.0
 ## 한 판을 통째로 할 때는 사람처럼 늦게 알아채고(초) 조금 어긋나게(라디안) 달린다.
 const REACTION := 0.3
 const SLIP := 0.6
@@ -62,14 +68,31 @@ func _ready() -> void:
 		seed(5)
 		for i in 14:
 			run.growth.learn(run.growth.offer(1)[0])
+	elif asked.has("guests"):
+		_seconds = GUESTS_SECONDS
+		seed(4)
+		for upgrade in run.growth.choices:
+			if upgrade.kind in [Upgrade.Kind.BELL, Upgrade.Kind.FAN]:
+				run.growth.learn(upgrade)
+		_call_guests.call_deferred()
+	elif asked.has("boss"):
+		_seconds = BOSS_SECONDS
+		run.night.skip_to(226.0)
+		seed(5)
+		for i in 17:
+			run.growth.learn(run.growth.offer(1)[0])
+	DemoPilot.dress(player, (get_parent() as Main).jobs, asked)
+	var arms := DemoPilot.arm(run.growth, asked)
+	if arms:
+		_seconds = ARMS_SECONDS
 	if asked.has("dawn") and _rounds == 1:      # 새벽을 보고 다시 시작한 판
 		_check_new_round()
 		return
-	_night = asked.has("night") or asked.has("dawn") or asked.has("late")
+	_night = asked.has("night") or asked.has("dawn") or asked.has("late") or asked.has("boss") or asked.has("guests")
 	_idle = asked.has("idle")
-	set_physics_process(asked.has("fight") or asked.has("grow") or asked.has("swarm") or _night or _crowd)
+	set_physics_process(arms or asked.has("fight") or asked.has("grow") or asked.has("swarm") or _night or _crowd)
 	if _night:
-		if not asked.has("late"):
+		if not (asked.has("late") or asked.has("boss") or asked.has("guests")):
 			_seconds = INF
 		seed(3)
 		for word in asked:
@@ -86,12 +109,14 @@ func _ready() -> void:
 	set_process(_crowd)
 	if asked.has("full"):
 		for upgrade in run.growth.choices:
-			for i in upgrade.most:
+			for i in upgrade.steps.size():
 				run.growth.learn(upgrade)
 	if asked.has("fight") or asked.has("grow") or asked.has("swarm") or _crowd:
 		seed(3)
-	player.health.endless = (_crowd and not asked.has("mortal")) or asked.has("edges") or asked.has("dawn")
-	player.health.lost.connect(func(left: int) -> void: print("맞음 %.1f초, 남은 목숨 %d" % [run.night.seconds, left]))
+	player.health.endless = (_crowd and not asked.has("mortal")) or asked.has("edges") or asked.has("dawn") or asked.has("boss") or asked.has("guests")
+	ghosts.boss_came.connect(func(_boss: Ghost) -> void: print("보스 나타남 %.1f초, 레벨 %d" % [run.night.seconds, run.growth.level]))
+	ghosts.boss_fell.connect(func(_at: Vector2) -> void: print("보스 쓰러짐 %.1f초" % run.night.seconds))
+	player.health.lost.connect(func(left: int) -> void: print("맞음 %.1f초, 남은 목숨 %d, 곁에 %s" % [run.night.seconds, left, DemoPilot.blame(player, ghosts)]))
 	if asked.has("corner"):
 		player.position = player.arena.size
 	if asked.has("death"):
@@ -106,6 +131,14 @@ func _ready() -> void:
 	elif asked.has("edges"):
 		seed(7)
 		_play(EDGES)
+
+
+## 섞여 나오는 귀신들을 처음부터 한꺼번에 부른다.
+func _call_guests() -> void:
+	await get_tree().create_timer(1.0).timeout
+	for guest in run.night.plan.guests:
+		ghosts.call_many(guest.kind, 4 if guest.kind.habit else 12, 2)
+	ghosts.guests = run.night.plan.guests
 
 
 func _play(steps: Array) -> void:
@@ -162,18 +195,6 @@ func _check_new_round() -> void:
 	get_tree().quit()
 
 
-## 둘레의 귀신을 모두 피하면서 빈 쪽의 넋불을 줍는다. 한 판을 통째로 해 볼 때 쓴다.
-func _dodge() -> Vector2:
-	var here := player.global_position
-	var way := (player.arena.ground().get_center() - here) / 2600.0
-	for at in ghosts.nearest_many(here, 16, 240.0):
-		way += at.direction_to(here) * pow(110.0 / maxf(at.distance_to(here), 30.0), 2.0)
-	var soul := souls.nearest(here) - here
-	if soul != Vector2.ZERO:
-		way += soul.normalized() * 0.55
-	return way.normalized()
-
-
 ## 가까운 귀신에게 다가가다가, 붙으면 돌면서 물러난다.
 func _physics_process(delta: float) -> void:
 	if get_tree().paused:
@@ -193,7 +214,7 @@ func _physics_process(delta: float) -> void:
 		_until_look -= delta
 		if _until_look <= 0.0:
 			_until_look = REACTION
-			_heading = _dodge().rotated(randf_range(-SLIP, SLIP))
+			_heading = DemoPilot.dodge(player, ghosts, souls).rotated(randf_range(-SLIP, SLIP))
 		way = _heading
 		gap = way
 	if _idle:
@@ -222,7 +243,11 @@ func _choose(delta: float) -> void:
 		if run.growth.level % 2 == 1 and DisplayServer.get_name() != "headless":      # 창이 없으면 마우스 자리가 맞지 않는다
 			_click(run.get_node(^"Cards/One").get_global_rect().get_center())
 			return
-		for i in randi_range(1, 3):
+		var cards: Cards = run.get_node(^"Cards")
+		var steps := randi_range(1, 3)
+		if OS.get_cmdline_user_args().has("wise"):
+			steps = DemoPilot.favor(cards._offer, run.growth, player) + 1
+		for i in steps:
 			_tap(KEY_D)
 			await get_tree().create_timer(0.18).timeout
 		_tap(KEY_SPACE)

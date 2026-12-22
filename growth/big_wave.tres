@@ -1,14 +1,62 @@
-[gd_resource type="Resource" script_class="Upgrade" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="Upgrade" load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://growth/upgrade.gd" id="1"]
+[ext_resource type="Script" path="res://growth/growth_step.gd" id="3"]
 [ext_resource type="Texture2D" path="res://growth/big_wave.png" id="2"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("3")
+line = "더 넓게 벤다"
+count = 1
+force = 1.0
+every = 1.0
+size = 1.12
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("3")
+line = "더 세게 벤다"
+count = 1
+force = 1.5
+every = 1.0
+size = 1.12
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("3")
+line = "더 넓게 벤다"
+count = 1
+force = 1.5
+every = 1.0
+size = 1.25
+
+[sub_resource type="Resource" id="s3"]
+script = ExtResource("3")
+line = "더 세게 벤다"
+count = 1
+force = 1.7
+every = 1.0
+size = 1.25
+
+[sub_resource type="Resource" id="s4"]
+script = ExtResource("3")
+line = "더 넓게 벤다"
+count = 1
+force = 1.7
+every = 1.0
+size = 1.4
+
+[sub_resource type="Resource" id="s5"]
+script = ExtResource("3")
+line = "더 세게 벤다"
+count = 1
+force = 1.9
+every = 1.0
+size = 1.4
 
 [resource]
 script = ExtResource("1")
+id = &"big_wave"
 kind = 1
 title = "커다란 검기"
-line = "더 넓고 더 세게 벤다"
 picture = ExtResource("2")
-most = 4
-amount = 1.22
-damage = 3.0
+steps = Array[ExtResource("3")]([SubResource("s0"), SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4"), SubResource("s5")])
+job = &"swordsman"

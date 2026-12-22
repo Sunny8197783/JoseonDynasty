@@ -37,6 +37,9 @@ const SHADOW := preload("res://player/shadow.png")
 ## 내 자리를 넣으면 가장 가까운 귀신의 자리를 돌려주는 함수. 없으면 달리는 쪽으로 벤다.
 var seek := Callable()
 
+## 지금 직업. Main이 판을 차릴 때 끼운다.
+var job: Job
+
 var _state := State.FREE
 var _clock := 0.0
 var _throw_asked := 0.0
@@ -63,6 +66,15 @@ func _ready() -> void:
 	_body.stepped.connect(_leave_footprint)
 	for ribbon in _ribbons:
 		ribbon.reset(_body.knot())
+	health.emptied.connect(arsenal.rest)
+	suit(job)
+
+
+## 직업을 정한다. 판이 시작되기 전이면 언제든 갈아입을 수 있다.
+func suit(new_job: Job) -> void:
+	job = new_job
+	_body.wear(job)
+	arsenal.suit(job)
 
 
 func _draw() -> void:
@@ -85,6 +97,7 @@ func _physics_process(delta: float) -> void:
 		State.HURT:
 			velocity = velocity.move_toward(Vector2.ZERO, STOP * 0.75 * delta)
 			_skid()
+			arsenal.spin(delta)
 			if _clock > HURT_SECONDS:
 				_state = State.FREE
 				_body.squash(Vector2(1.05, 0.95))
@@ -108,17 +121,15 @@ func _process(delta: float) -> void:
 
 
 func _read_actions(direction: Vector2) -> void:
-	if _state == State.DOWN:
-		return
 	if Input.is_action_just_pressed(&"throw"):
 		_throw_asked = THROW_MEMORY
 	if _throw_asked > 0.0 and _can_throw():
 		_throw()
 
 
-## 검이 나갔다 들어오는 짧은 순간만 빼고 언제든 던진다.
+## 검이 나갔다 들어오는 짧은 순간만 빼고, 손이 비면 던진다.
 func _can_throw() -> bool:
-	return _state in [State.FREE, State.THROW] or (_state == State.SLASH and _clock >= COIL_SECONDS + FLASH_SECONDS)
+	return arsenal.can_throw() and (_state in [State.FREE, State.THROW] or (_state == State.SLASH and _clock >= COIL_SECONDS + FLASH_SECONDS))
 
 
 func _run(direction: Vector2, delta: float) -> void:
@@ -135,7 +146,7 @@ func _auto_slash(delta: float) -> void:
 	_until_slash -= delta
 	if _state == State.FREE and _until_slash <= 0.0:
 		_enter(State.SLASH)
-		_until_slash = arsenal.slash_every
+		_until_slash = arsenal.slash_every()
 		_struck = false
 		_clicked = false
 		_find_target()
@@ -145,14 +156,18 @@ func _auto_slash(delta: float) -> void:
 	elif not _struck and _clock >= COIL_SECONDS:
 		_struck = true
 		_find_target()
-		slashed.emit()
 		_body.squash(Vector2(1.14, 0.94), -0.10)
+		if job.weapon == Job.Weapon.HEAVEN:
+			arsenal.call_heaven()
+			return
+		slashed.emit()
 		_flash.cut()
 		arsenal.slash(_aim, maxf(velocity.dot(_aim), 0.0))
 	elif not _clicked and _clock >= CLICK_AT:
 		_clicked = true
 		_body.squash(Vector2(0.97, 1.03))
-		_flash.click()
+		if job.weapon == Job.Weapon.SWORD:
+			_flash.click()
 	elif _clock > SLASH_SECONDS:
 		_state = State.FREE
 
@@ -173,7 +188,7 @@ func _throw() -> void:
 	_throw_asked = 0.0
 	_enter(State.THROW)
 	_body.squash(Vector2(1.10, 0.94), -0.13)
-	arsenal.throw(global_position + Vector2(-_back() * 48.0, -60.0), Vector2(-_back(), 0.0))
+	arsenal.throw_by_hand(global_position + Vector2(-_back() * 48.0, -60.0), Vector2(-_back(), 0.0))
 
 
 func _fall(delta: float) -> void:
@@ -190,14 +205,14 @@ func _fall(delta: float) -> void:
 
 
 ## 레벨업 때 고른 강화를 익힌다.
-func learn(upgrade: Upgrade) -> void:
+func learn(upgrade: Upgrade, step: GrowthStep) -> void:
 	match upgrade.kind:
 		Upgrade.Kind.FAST_FEET:
-			_haste *= upgrade.amount
+			_haste = step.force
 		Upgrade.Kind.MEND:
 			health.mend()
 		_:
-			arsenal.learn(upgrade)
+			arsenal.learn(upgrade.kind, step)
 	_body.squash(Vector2(0.86, 1.18))
 
 

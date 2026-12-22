@@ -1,0 +1,29 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://menu/intro.gd" id="1"]
+[ext_resource type="Shader" path="res://menu/intro.gdshader" id="2"]
+[ext_resource type="Texture2D" path="res://player/paper.png" id="3"]
+[ext_resource type="AudioStream" path="res://menu/sound/drop.wav" id="4"]
+[ext_resource type="AudioStream" path="res://menu/sound/spread.wav" id="5"]
+
+[sub_resource type="ShaderMaterial" id="ink"]
+shader = ExtResource("2")
+shader_parameter/paper = ExtResource("3")
+
+[node name="Intro" type="CanvasLayer"]
+layer = 6
+script = ExtResource("1")
+
+[node name="Sheet" type="ColorRect" parent="."]
+material = SubResource("ink")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Drop" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("4")
+volume_db = -3.0
+
+[node name="Spread" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("5")
+volume_db = -9.0

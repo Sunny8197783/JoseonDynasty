@@ -1,0 +1,62 @@
+[gd_resource type="Resource" script_class="Upgrade" load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://growth/upgrade.gd" id="1"]
+[ext_resource type="Script" path="res://growth/growth_step.gd" id="3"]
+[ext_resource type="Texture2D" path="res://growth/heaven.png" id="2"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("3")
+line = "벼락 한 줄기 더"
+count = 1
+force = 1.0
+every = 1.0
+size = 1.0
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("3")
+line = "더 세게 내리친다"
+count = 1
+force = 1.25
+every = 1.0
+size = 1.0
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("3")
+line = "벼락 한 줄기 더"
+count = 2
+force = 1.25
+every = 1.0
+size = 1.0
+
+[sub_resource type="Resource" id="s3"]
+script = ExtResource("3")
+line = "더 자주 내리친다"
+count = 2
+force = 1.25
+every = 0.9
+size = 1.0
+
+[sub_resource type="Resource" id="s4"]
+script = ExtResource("3")
+line = "더 세게 내리친다"
+count = 2
+force = 1.5
+every = 0.9
+size = 1.0
+
+[sub_resource type="Resource" id="s5"]
+script = ExtResource("3")
+line = "벼락 두 줄기 더"
+count = 4
+force = 1.5
+every = 0.9
+size = 1.0
+
+[resource]
+script = ExtResource("1")
+id = &"more_bolts"
+kind = 9
+title = "천벌"
+picture = ExtResource("2")
+steps = Array[ExtResource("3")]([SubResource("s0"), SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4"), SubResource("s5")])
+job = &"shaman"

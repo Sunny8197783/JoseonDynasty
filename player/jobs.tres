@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="JobBook" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://player/job_book.gd" id="1"]
+[ext_resource type="Script" path="res://player/job.gd" id="2"]
+[ext_resource type="Resource" path="res://player/job_swordsman.tres" id="3"]
+[ext_resource type="Resource" path="res://player/job_shaman.tres" id="4"]
+
+[resource]
+script = ExtResource("1")
+jobs = Array[ExtResource("2")]([ExtResource("3"), ExtResource("4")])
