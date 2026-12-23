@@ -1,7 +1,8 @@
 extends SceneTree
 ## 모든 화면 장면의 글씨와 그림 자리를 적는다. 원본과 웹 묶음에서 각각 돌려 견주면 묶을 때 자리가 풀린 것을 찾는다. (art_source/rects.sh)
 
-const SCENES := ["res://ui/run.tscn", "res://ui/card.tscn", "res://menu/main_menu.tscn", "res://menu/pause.tscn", "res://menu/menu_screen.tscn", "res://menu/settings_screen.tscn"]
+const SCENES := ["res://ui/run.tscn", "res://ui/card.tscn", "res://menu/main_menu.tscn", "res://menu/pause.tscn", "res://menu/menu_screen.tscn", "res://menu/settings_screen.tscn", "res://menu/result_board.tscn",
+	"res://menu/pages/stage_page.tscn", "res://menu/pages/training_page.tscn", "res://menu/pages/weapon_page.tscn", "res://menu/pages/job_page.tscn", "res://menu/pages/codex_page.tscn"]
 
 
 func _init() -> void:

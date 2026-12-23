@@ -1,5 +1,7 @@
 """레벨업 카드 그림(growth/*.png)과 족자(ui/scroll.png), 넋불(growth/soul.png), 경험치 붓줄(ui/growth_line.png).
-카드 그림은 게임 안의 그림을 그대로 모아서, 고르면 화면에서 볼 모습을 보여 준다."""
+카드 그림은 게임 안의 그림을 그대로 모아서, 고르면 화면에서 볼 모습을 보여 준다.
+cards.py shaman: 주인공이 나오는 카드를 무당 모습으로 한 벌 더 만든다(growth/shaman/*.png)."""
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -10,6 +12,7 @@ ROOT = Path(__file__).parents[1]
 OUT = ROOT / "growth"
 rng = np.random.default_rng(31)
 W, H = 440, 400
+SHAMAN = "shaman" in sys.argv[1:]
 INK = (24, 21, 25)
 
 
@@ -47,7 +50,8 @@ def blank():
     return Image.new("RGBA", (W, H))
 
 
-def man(page, x, y, tall=150, much=1.0, flip=False, body=hero):
+def man(page, x, y, tall=150, much=1.0, flip=False, body=None):
+    body = body or hero
     put(page, shadow, x, y + tall * 0.47, tall * 0.22, much=much * 0.8)
     put(page, body, x, y, tall, much=much, flip=flip)
 
@@ -60,7 +64,7 @@ def streaks(page, x, y, long, count, spread):
         start = x + rng.uniform(0, 30)
         for k in range(24):
             t = k / 24
-            pen.line([(start + far * t, at), (start + far * (t + 0.05), at)], fill=INK + (int(190 * (1 - t)),), width=max(1, round(5 * (1 - t))))
+            pen.line([(start + far * t, at), (start + far * (t + 0.05), at)], fill=INK + (int(190 * (1 - t) * min(1, k / 4)),), width=max(1, round(5 * (1 - t) * min(1, (k + 1) / 5))))
 
 
 def more_waves():
@@ -109,12 +113,33 @@ def talismans():
     return page
 
 
+def runner():
+    """두 다리를 벌리고 내달리는 주인공. 다리는 게임(ninja_body.gd)과 같은 조각을 같은 길이로 잇는다."""
+    page = Image.new("RGBA", (384, 384))
+    foot_at, bone = np.array([192.0, 352.0]), 48
+    bits = [art(f"player/{name}.png") for name in ("thigh", "shin", "foot")]
+    if SHAMAN:      # 무당의 바지는 잿빛이다(job_shaman.tres의 legs)
+        bits[:2] = [Image.merge("RGBA", (*(c.point(lambda v: min(255, int(v * 1.75))) for c in b.split()[:3]), b.getchannel("A"))) for b in bits[:2]]
+    for thigh, shin in ((-34, -82), (60, 6)) if SHAMAN else ((-50, 22), (58, -14)):      # 뒷다리, 앞다리. 치마 밑은 다리가 드러나 뒤로 차올린다. 아래로 곧게 선 것이 0도이고 앞(왼쪽)이 플러스
+        joint = foot_at + (0, -84)
+        for bit, turn in zip(bits, (thigh, shin, shin)):
+            big = Image.new("RGBA", (240, 240))
+            big.paste(bit, (120 - 38, 120 - 32))
+            layer = Image.new("RGBA", page.size)
+            layer.paste(big.rotate(-turn, Image.BICUBIC), (round(joint[0]) - 120, round(joint[1]) - 120))
+            page.alpha_composite(layer)
+            joint = joint + bone * np.array([-np.sin(np.radians(turn)), np.cos(np.radians(turn))])
+    page.alpha_composite(art("player/shaman_run.png" if SHAMAN else "player/run.png"))
+    return page
+
+
 def fast_feet():
     page = blank()
-    streaks(page, 262, 175, 165, 7, 130)
-    for x, much in [(330, 0.16), (265, 0.32), (200, 0.55)]:
-        man(page, x, 190, 160, much)
-    man(page, 125, 190, 160)
+    body = runner()
+    streaks(page, 250, 180, 170, 6, 120)
+    for x, much in [(330, 0.14), (258, 0.34)]:
+        man(page, x, 190, 190, much, body=body)
+    man(page, 140, 190, 205, body=body)
     foot = marks.crop((0, 384, 96, 480))
     for i, x in enumerate((215, 268, 321, 374, 420)):
         put(page, foot, x, 322 + (9 if i % 2 else -5), 17, much=0.95 - 0.15 * i)
@@ -139,9 +164,9 @@ def mend():
 def bell():
     page = blank()
     ripple = art("player/bell_ring.png")
-    put(page, ripple, 220, 208, 380)
-    man(page, 220, 222, 130)
-    put(page, art("player/bell.png"), 220, 88, 150, 14)
+    put(page, ripple, 220, 186, 330)      # 바로 아래에 카드 이름이 오므로 고리를 띄운다
+    man(page, 220, 200, 118)
+    put(page, art("player/bell.png"), 220, 78, 132, 14)
     return page
 
 
@@ -209,6 +234,13 @@ def fast_bell():
         put(page, art("player/bell.png"), x, 200, 300 if much == 1 else 250, turn, much)
     return page
 
+
+if SHAMAN:      # 다른 말이 함께 와도 검객 그림을 덮지 않는다
+    hero = art("player/shaman_strike.png")
+    (OUT / "shaman").mkdir(exist_ok=True)
+    for name, make in dict(talismans=talismans, fast_feet=fast_feet, bell=bell, fan=fan, knives=knives).items():
+        make().save(OUT / "shaman" / f"{name}.png")
+    sys.exit()
 
 for name, make in dict(more_waves=more_waves, big_wave=big_wave, fast_blade=fast_blade, behind=behind, talismans=talismans, fast_feet=fast_feet, mend=mend, bell=bell, fan=fan,
                        heaven=heaven, knives=knives, totem=totem, tiger=tiger, big_bolt=big_bolt, fast_bell=fast_bell).items():

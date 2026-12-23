@@ -4,14 +4,14 @@
 G="C:/Users/$USERNAME/Desktop/Godot_v4.7.2-stable_win64.exe"; H=../NightDrum/Tools/run_hidden.py; W="$(pwd -W)"
 export PYTHONUTF8=1
 if [ "$1" = pack ]; then
-	python $H "$G" --timeout 110 -- --main-pack "$W/build/web/index.pck" --fixed-fps 60 --disable-vsync --audio-driver Dummy --resolution 1280x720 --log-file "$W/art_source/_menu_pack.log" -- menu pack > /dev/null
+	python $H "$G" --timeout 160 -- --main-pack "$W/build/web/index.pck" --fixed-fps 60 --disable-vsync --audio-driver Dummy --resolution 1280x720 --log-file "$W/art_source/_menu_pack.log" -- menu pack > /dev/null
 	echo "[묶음 $?]"; grep -E "실패|시험|ERROR|WARNING|at:" art_source/_menu_pack.log
 	exit
 fi
 python $H "$G" --timeout 100 -- --headless --path "$W" --import --log-file "$W/art_source/_import.log" > /dev/null
 grep -E "ERROR|at:" art_source/_import.log
 look() {   # 로그 이름, 창 크기, 시험
-	python $H "$G" --timeout 110 -- --path "$W" --fixed-fps 60 --disable-vsync --audio-driver Dummy --resolution $2 --log-file "$W/art_source/_menu$1.log" -- menu $3 > /dev/null
+	python $H "$G" --timeout 160 -- --path "$W" --fixed-fps 60 --disable-vsync --audio-driver Dummy --resolution $2 --log-file "$W/art_source/_menu$1.log" -- menu $3 > /dev/null
 	echo "[menu $3 $2] $?
 $(grep -E "실패|시험|ERROR|WARNING|at:" "art_source/_menu$1.log")"
 }

@@ -9,6 +9,6 @@ night() {
 { for i in $(seq 1 "$many"); do night "$i" "$@" & [ $((i % 14)) = 0 ] && wait; done; night 100 idle "$@" & wait; } | tee "art_source/_nights.txt"
 PYTHONUTF8=1 python - <<'P'
 import re
-t = [int(x) for x in re.findall(r"^\[\d+\b(?! idle).*?버틴 시간 (\d+)", open("art_source/_nights.txt", encoding="utf-8").read(), re.M)]
-print(f"판 {len(t)}, 평균 {sum(t) / len(t):.0f}초, 새벽까지 {sum(x >= 300 for x in t)}판")
+t = [(end, int(x)) for end, x in re.findall(r"^\[\d+\b(?! idle).*?끝: (\S+), 버틴 시간 (\d+)", open("art_source/_nights.txt", encoding="utf-8").read(), re.M)]
+print(f"판 {len(t)}, 평균 {sum(x for _, x in t) / len(t):.0f}초, 새벽까지 {sum(end == '새벽' for end, _ in t)}판")
 P

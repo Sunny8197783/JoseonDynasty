@@ -9,6 +9,7 @@ from PIL import Image, ImageDraw
 from scipy import ndimage
 
 import brush
+import feather
 
 HERE = Path(__file__).parent
 OUT = HERE.parent / "player"
@@ -172,6 +173,7 @@ def limb(name, size, draw_part, strokes=None, seed=1, wide=0.0):
 if sys.argv[1:] == ["shaman"]:
     for key, value in SHAMAN.items():
         pose(key, *value)
+    feather.lay()
     page = Image.open(OUT / "shaman_strike.png")      # 직업을 고를 때 보일 그림에는 방울까지 쥐여 준다
     bell = Image.open(OUT / "rite_bell.png")
     page.alpha_composite(bell, (192 - 57 - 17, 336 - 240 - 62))

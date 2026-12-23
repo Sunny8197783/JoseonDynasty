@@ -1,16 +1,26 @@
-"""한 판의 난이도 표(night/first_night.tres)를 만든다. 수치는 여기서 고치고 다시 실행한다."""
+"""한 판의 난이도 표(night/first_night.tres)를 만든다. 수치는 여기서 고치고 다시 실행한다.
+밤은 10분이고, 8분 36초(LAST_AT)에 떼가 물러가고 두억시니의 싸움터로 넘어간다."""
 from pathlib import Path
 
 # 시각, 나오는 간격, 나와 있는 수, 체력 배수, 빠르기 배수
-HOURS = [(0, 1.05, 14, 1.0, 1.0), (30, 0.80, 22, 1.0, 1.02), (60, 0.64, 33, 1.15, 1.05), (120, 0.45, 55, 1.5, 1.10),
-         (180, 0.34, 80, 2.0, 1.17), (240, 0.23, 118, 2.5, 1.25), (300, 0.17, 155, 3.2, 1.36)]
+LENGTH, LAST_AT = 600.0, 516.0
+HOURS = [(0, 1.00, 16, 1.0, 1.0), (45, 0.86, 23, 1.05, 1.01), (90, 0.78, 28, 1.12, 1.02), (170, 0.62, 42, 1.4, 1.04),
+         (210, 0.50, 55, 1.75, 1.05), (270, 0.40, 74, 2.4, 1.07), (340, 0.30, 100, 3.5, 1.10), (380, 0.24, 124, 4.5, 1.13),
+         (450, 0.18, 158, 6.2, 1.16), (520, 0.13, 195, 8.5, 1.18)]
 # 시각, 종류(아래 KINDS의 번호), 수, 몇 쪽, 알리는 말
-KINDS = {1: "dalgyal", 2: "dalgyal_big", 3: "subi", 4: "mongdal", 5: "cheonyeo", 6: "dueok"}
+KINDS = {1: "dalgyal", 2: "dalgyal_big", 3: "subi", 4: "mongdal", 5: "cheonyeo", 6: "dueok", 7: "gumiho", 8: "saja"}
 SWARM, SMALL, BIG = "귀신 떼가 몰려온다", "잡귀 떼가 달려온다", "커다란 귀신이 온다"
-EVENTS = [(45, 3, 8, 1, SMALL), (75, 1, 18, 1, SWARM), (105, 2, 1, 1, BIG), (130, 3, 22, 2, SMALL), (155, 2, 1, 1, BIG),
-          (172, 1, 34, 4, SWARM), (200, 2, 2, 2, BIG), (230, 6, 1, 1, "두억시니가 온다"), (272, 3, 32, 4, SMALL)]
+# 가운데 보스(구미호, 저승사자) 앞 15초와 뒤 45초에는 떼를 보내지 않는다.
+EVENTS = [(60, 3, 8, 1, SMALL), (100, 1, 15, 1, SWARM), (125, 2, 1, 1, BIG), (145, 3, 12, 2, SMALL),
+          (170, 7, 1, 1, "구미호가 온다"), (230, 2, 1, 1, BIG), (255, 1, 30, 4, SWARM), (300, 2, 2, 2, BIG), (320, 3, 30, 4, SMALL),
+          (340, 8, 1, 1, "저승사자가 온다"), (400, 1, 40, 4, SWARM), (430, 2, 2, 2, BIG), (470, 3, 36, 4, SMALL), (495, 2, 3, 2, BIG)]
 # 섞여 나오기 시작하는 시각, 종류, 나오는 귀신 가운데 몫, 한꺼번에 나와 있을 수 있는 수
-GUESTS = [(50, 3, 0.14, 20), (85, 4, 0.06, 6), (140, 5, 0.05, 5)]
+GUESTS = [(70, 3, 0.14, 24), (195, 4, 0.06, 7), (215, 5, 0.05, 6)]
+
+ROOT = Path(__file__).parents[1]
+# 아직 만들지 않은 귀신은 빼고 만든다.
+KINDS = {i: name for i, name in KINDS.items() if (ROOT / f"enemy/{name}.tres").exists()}
+EVENTS = [event for event in EVENTS if event[1] in KINDS]
 
 s = f"""[gd_resource type="Resource" script_class="NightPlan" load_steps={6 + len(KINDS) + len(HOURS) + len(EVENTS) + len(GUESTS)} format=3]
 
@@ -33,10 +43,12 @@ for i, (at, kind, share, most) in enumerate(GUESTS):
 listed = lambda letter, rows: ", ".join(f'SubResource("{letter}{i}")' for i in range(len(rows)))
 s += f"""[resource]
 script = ExtResource("p")
-length = 300.0
+length = {LENGTH}
+last = ExtResource("6")
+last_at = {LAST_AT}
 hours = Array[ExtResource("h")]([{listed("h", HOURS)}])
 events = Array[ExtResource("e")]([{listed("e", EVENTS)}])
 guests = Array[ExtResource("g")]([{listed("g", GUESTS)}])
 sky = SubResource("sky")
 """
-(Path(__file__).parents[1] / "night" / "first_night.tres").write_text(s, encoding="utf-8", newline="\n")
+(ROOT / "night" / "first_night.tres").write_text(s, encoding="utf-8", newline="\n")
