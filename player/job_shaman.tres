@@ -16,6 +16,7 @@
 [resource]
 script = ExtResource("1")
 id = &"shaman"
+price = 120
 title = "무당"
 line = "방울을 흔들어 벼락을 부른다"
 portrait = ExtResource("31")

@@ -4,11 +4,16 @@ extends Node2D
 
 ## 귀신 하나를 벴다. dead면 그 베기로 쓰러졌다.
 signal struck(aim: Vector2, dead: bool)
+## 귀신이 어느 공격에 맞았는지. 쓰러지지 않아도 알린다.
+signal hit(ghost: Ghost, strike: Strike)
 ## 귀신 하나가 쓰러졌다. worth는 남기는 경험치
 signal fell(at: Vector2, worth: float)
-## 보스가 나타났다 / 쓰러졌다.
+## 귀신 하나가 어느 공격에 쓰러졌는지
+signal downed(ghost: Ghost, strike: Strike)
+## 보스가 나타났다 / 쓰러졌다 / 쓰러뜨리지 못해 떠났다.
 signal boss_came(boss: Ghost)
-signal boss_fell(at: Vector2)
+signal boss_fell(kind: GhostData, at: Vector2)
+signal boss_left(kind: GhostData)
 ## 바닥이 울렸다(보스가 내려치거나 포효함). strength는 0~1
 signal quaked(strength: float)
 
@@ -23,18 +28,13 @@ const BURST_PUSH := 620.0
 ## 주인공 앞을 가린 귀신은 이만큼 옅어진다.
 const THIN := 0.16
 const COVER := Vector2(66, 128)
-## 보스는 옅어져도 이만큼은 보인다.
-const THIN_BOSS := 0.55
-## 보스가 쓰러지며 남기는 넋불의 수
-const BOSS_SOULS := 12
+## 보스는 거의 옅어지지 않는다. 비쳐 보이면 약해 보인다. 주인공은 늘 보스보다 앞에 그려지고, 둘레에 옅은 빛(HeroGlow)이 어린다.
+const THIN_BOSS := 0.88
 ## 보스가 있는 동안에는 다른 귀신이 이만큼 드물게 나온다.
 const BOSS_HUSH := 2.4
-## 화면 밖 이만큼 떨어진 곳에서 나오고, 이보다 멀리 뒤처지면 다시 화면 근처로 옮긴다.
-const BEYOND := 60.0
-const LEFT_BEHIND := 1250.0
-## 떼로 올 때 한 줄에 서는 수와 줄 사이 거리
-const RANK := 12
-const RANK_GAP := 70.0
+const BOSS_ROOM := 0.5
+## 화면 밖으로 이보다 멀리 뒤처지면 다시 화면 근처로 옮긴다.
+const LEFT_BEHIND := 440.0
 ## 새벽에 해 뜨는 쪽(오른쪽)부터 차례로 스러지는 시간
 const SCATTER_SECONDS := 1.3
 
@@ -57,24 +57,32 @@ var toughness := 1.0
 var haste := 1.0
 ## 지금 섞여 나오는 다른 귀신들
 var guests: Array[NightGuest] = []
+## 켜면 보스 말고는 아무도 들어오지 못한다(두억시니의 싸움터).
+var closed := false
+var watch := BossWatch.new(self)
 
 var _alive: Dictionary[GhostData, int] = {}
 var _idle: Array[Ghost] = []
 var _awake: Array[Ghost] = []
 var _elbows := GhostElbows.new()
-var _live: Array[Strike] = []
+var _judge := StrikeJudge.new(self)
 var _until_next := 0.0
 var _gone := false
-var _boss_here := false
+var _gate: GhostGate
+var _glow := HeroGlow.new()
+## 이번 장면에 보스가 주인공을 가리고 있는가
+var _covered := false
 
 
 func _ready() -> void:
 	y_sort_enabled = true
+	add_child(_glow)
+	_gate = GhostGate.new(arena, camera)
 	_until_next = first_after
 	player.seek = nearest
 	player.arsenal.seek_many = nearest_many
 	player.arsenal.seek_any = any_within
-	player.arsenal.seek_boss = boss_spot
+	player.arsenal.seek_boss = watch.spot
 	player.hurt.connect(_on_player_hurt)
 	var noise := FastNoiseLite.new()
 	noise.frequency = 0.035
@@ -94,21 +102,22 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	_until_next -= delta
 	if _until_next <= 0.0 and not player.fallen() and not _gone:
-		_until_next = every * (BOSS_HUSH if _boss_here else 1.0)
-		if _awake.size() < crowd:
+		_until_next = every * (BOSS_HUSH if watch.here() else 1.0)
+		if _awake.size() < crowd * (BOSS_ROOM if watch.here() else 1.0):
 			call_one()
+	watch.tick(delta)
+	camera.lean_to(watch.pull(), watch.lean(), delta)
+	_covered = false
 	_elbows.sort(_awake)
-	_live.clear()
-	for strike in player.arsenal.strikes:      # 쉬고 있는 공격까지 귀신마다 살피면 느리다
-		if strike.live():
-			_live.append(strike)
+	_judge.gather()
 	var ground := arena.ground()
+	var near := camera.seen().grow(LEFT_BEHIND)
 	var reach := STAND_OFF if player.safe() else REACH
 	if player.fallen():
 		reach = MOURN
 	for i in range(_awake.size() - 1, -1, -1):
 		var ghost := _awake[i]
-		_check_strikes(ghost)
+		_judge.check(ghost)
 		if ghost.dangerous() and ghost.global_position.distance_to(player.global_position) < ghost.data.radius + Player.RADIUS:
 			player.touched(ghost.global_position)
 		if ghost.advance(player.global_position, maxf(reach, ghost.data.habit.keep if ghost.data.habit else 0.0), _elbows.room(ghost), delta):
@@ -119,8 +128,9 @@ func _physics_process(delta: float) -> void:
 			continue
 		_clear_view(ghost, delta)
 		ghost.position = ghost.position.clamp(ground.position, ground.end)
-		if ghost.position.distance_to(player.position) > LEFT_BEHIND:
-			ghost.position = _outside_view()
+		if not closed and not near.has_point(ghost.position):      # 두억시니의 싸움터에서는 멀어도 제 발로 온다
+			ghost.position = _gate.one(player.position)
+	_glow.follow(player.position, HeroGlow.COVERED if _covered else HeroGlow.DARK if closed and arena.field else 0.0, delta)
 
 
 ## 주인공 앞에 선 귀신을 옅게 해서 주인공이 늘 보이게 한다.
@@ -128,6 +138,7 @@ func _clear_view(ghost: Ghost, delta: float) -> void:
 	var gap := ghost.position - player.position
 	var cover := COVER * ghost.size()
 	var covers := gap.y > 0.0 and gap.y < cover.y and absf(gap.x) < cover.x
+	_covered = _covered or (covers and ghost.data.boss)
 	ghost.modulate.a = move_toward(ghost.modulate.a, (THIN_BOSS if ghost.data.boss else THIN) if covers else 1.0, delta * 5.0)
 
 
@@ -141,6 +152,11 @@ func burst() -> void:
 		var gap := ghost.position - player.position
 		if gap.length() < BURST:
 			ghost.shove(gap.normalized() * BURST_PUSH * (1.0 - 0.5 * gap.length() / BURST))
+
+
+## from에서 reach 안에 있는 살아 있는 귀신들
+func around(from: Vector2, reach: float) -> Array[Ghost]:
+	return _awake.filter(func(ghost: Ghost) -> bool: return ghost.can_be_hit() and from.distance_to(ghost.global_position) < reach)
 
 
 ## 가장 가까운 귀신. 없으면 null
@@ -162,19 +178,11 @@ func nearest(from: Vector2) -> Vector2:
 func any_within(from: Vector2, reach: float) -> Array[Vector2]:
 	var found := nearest_many(from, _awake.size(), reach)
 	found.shuffle()
-	var boss := boss_spot()
+	var boss := watch.spot()
 	if boss in found:
 		found.erase(boss)
 		found.push_front(boss)
 	return found
-
-
-## 보스의 자리. 없으면 INF
-func boss_spot() -> Vector2:
-	for ghost in _awake:
-		if ghost.data.boss:
-			return ghost.global_position
-	return Vector2.INF
 
 
 ## 가까운 차례로 count마리의 자리. reach보다 멀면 뺀다.
@@ -189,7 +197,7 @@ func nearest_many(from: Vector2, count: int, reach: float) -> Array[Vector2]:
 
 
 func call_one() -> void:
-	_call(_pick(), _outside_view())
+	_call(_pick(), _gate.one(player.position))
 
 
 ## 이번에 나올 귀신의 종류
@@ -204,25 +212,8 @@ func _pick() -> GhostData:
 
 ## 떼로 부른다. sides가 1이면 한쪽, 2면 마주 보는 양쪽, 4면 사방에서 줄지어 온다.
 func call_many(which: GhostData, count: int, sides: int) -> void:
-	var first := randi() % 4
-	var step := 2 if sides == 2 else 1
-	var ring := camera.seen().grow(BEYOND)
-	if sides == 1:      # 종이가 끝난 쪽에서는 떼로 올 수 없다
-		for turn in 4:
-			if arena.ground().has_point(ring.get_center() + Vector2.RIGHT.rotated(PI * 0.5 * first).round() * ring.size * 0.5):
-				break
-			first = (first + 1) % 4
-	var per_side := ceili(float(count) / sides)
-	for i in count:
-		var out := Vector2.RIGHT.rotated(PI * 0.5 * (first + (i % sides) * step)).round()
-		@warning_ignore("integer_division")
-		var place := i / sides
-		@warning_ignore("integer_division")
-		var rank := place / RANK
-		var in_rank := mini(RANK, per_side - rank * RANK)
-		var along := ((place % RANK) + (0.75 if rank % 2 else 0.25)) / in_rank - 0.5 if count > sides else randf_range(-0.35, 0.35)
-		var at := ring.get_center() + out * (ring.size * 0.5 + Vector2.ONE * rank * RANK_GAP) + out.orthogonal() * ring.size * along
-		_call(which, at if arena.ground().has_point(at) else _outside_view())
+	for at in _gate.many(count, sides, player.position):
+		_call(which, at)
 
 
 ## 새벽이 왔다. 해 뜨는 쪽부터 차례로 스러지고 더는 나오지 않는다.
@@ -234,59 +225,39 @@ func scatter() -> void:
 		ghost.leave(clampf((view.end.x - ghost.position.x) / view.size.x, 0.0, 1.0) * SCATTER_SECONDS)
 
 
-func _call(which: GhostData, at: Vector2) -> void:
-	if _idle.is_empty() or _gone:
-		return
+## 보스 말고 지금 있는 귀신을 모두 먹으로 흩는다. scatter와 달리 다시 부를 수 있다.
+func banish() -> void:
+	tears.dry_up()
+	for ghost in _awake:
+		if not ghost.data.boss:
+			ghost.leave(randf() * 0.5)
+
+
+## at에 귀신 하나를 부른다. 부르지 못했으면 null
+func call_at(which: GhostData, at: Vector2) -> Ghost:
+	return _call(which, at)
+
+
+func _call(which: GhostData, at: Vector2) -> Ghost:
+	if _idle.is_empty() or _gone or (closed and not which.boss):
+		return null
 	var ghost: Ghost = _idle.pop_back()
 	_awake.append(ghost)
 	_alive[which] = _alive.get(which, 0) + 1
 	ghost.on_spawn(which, at, toughness, haste)
 	if which.boss:
-		_boss_here = true
-		boss_came.emit(ghost)
+		watch.came(ghost)
+	return ghost
 
 
-## 화면 바로 바깥의 한 점. 맵 끝에 몰려 있으면 종이가 남은 쪽에서만 나온다.
-func _outside_view() -> Vector2:
-	var ring := camera.seen().grow(BEYOND)
-	var ground := arena.ground()
-	var around := (ring.size.x + ring.size.y) * 2.0
-	for i in 24:
-		var along := randf() * around
-		var at := ring.position
-		if along < ring.size.x * 2.0:
-			at += Vector2(fmod(along, ring.size.x), 0.0 if along < ring.size.x else ring.size.y)
-		else:
-			along -= ring.size.x * 2.0
-			at += Vector2(0.0 if along < ring.size.y else ring.size.x, fmod(along, ring.size.y))
-		if ground.has_point(at):
-			return at
-	return Vector2(ground.position.x if player.position.x > ground.get_center().x else ground.end.x, randf_range(ground.position.y, ground.end.y))      # 화면만큼 작은 맵
-
-
-func _check_strikes(ghost: Ghost) -> void:
-	for strike in _live:
-		if strike.touches(ghost.chest(), ghost.data.radius) and ghost.suffer(strike):
-			if ghost.dead():
-				felled += 1
-				if ghost.data.boss:
-					_fell_boss(ghost)
-				else:
-					fell.emit(ghost.global_position, ghost.data.experience)
-			var way := strike.way_at(ghost.chest())
-			player.ink.spray(ghost.chest(), way, 1.4 if ghost.dead() else 0.6)
-			struck.emit(way, ghost.dead())
-
-
-## 보스가 쓰러졌다. 둘레의 귀신이 밀려나고 넋불이 쏟아진다.
-func _fell_boss(boss: Ghost) -> void:
-	for i in BOSS_SOULS:
-		var out := Vector2.from_angle(TAU * i / BOSS_SOULS)
-		fell.emit(boss.global_position + out * Vector2(70.0, 45.0) * randf_range(0.5, 1.2), boss.data.experience / BOSS_SOULS)
-		player.ink.spray(boss.chest(), out, 1.2)
-	_boss_here = false
-	burst()
-	boss_fell.emit(boss.global_position)
+## 귀신 하나가 쓰러졌다.
+func fell_one(ghost: Ghost, strike: Strike) -> void:
+	felled += 1
+	if ghost.data.boss:
+		watch.fell(ghost)
+	else:
+		fell.emit(ghost.global_position, ghost.data.experience)
+	downed.emit(ghost, strike)
 
 
 ## 지금 나와 있는 귀신 수

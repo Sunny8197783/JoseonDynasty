@@ -1,0 +1,29 @@
+[gd_scene load_steps=21 format=3]
+
+[ext_resource type="Script" path="res://menu/pages/weapon_page.gd" id="1"]
+[ext_resource type="Script" path="res://growth/upgrade.gd" id="u"]
+[ext_resource type="Script" path="res://awaken/weapon_path.gd" id="w"]
+[ext_resource type="Resource" path="res://player/jobs.tres" id="jobs"]
+[ext_resource type="Resource" path="res://growth/talismans.tres" id="r0"]
+[ext_resource type="Resource" path="res://growth/bell.tres" id="r1"]
+[ext_resource type="Resource" path="res://growth/fan.tres" id="r2"]
+[ext_resource type="Resource" path="res://growth/knives.tres" id="r3"]
+[ext_resource type="Resource" path="res://growth/totem.tres" id="r4"]
+[ext_resource type="Resource" path="res://growth/pool.tres" id="r5"]
+[ext_resource type="Resource" path="res://growth/heaven.tres" id="r6"]
+[ext_resource type="Resource" path="res://growth/tiger.tres" id="r7"]
+[ext_resource type="Resource" path="res://awaken/paths/talismans.tres" id="p0"]
+[ext_resource type="Resource" path="res://awaken/paths/bell.tres" id="p1"]
+[ext_resource type="Resource" path="res://awaken/paths/fan.tres" id="p2"]
+[ext_resource type="Resource" path="res://awaken/paths/knives.tres" id="p3"]
+[ext_resource type="Resource" path="res://awaken/paths/totem.tres" id="p4"]
+[ext_resource type="Resource" path="res://awaken/paths/pool.tres" id="p5"]
+[ext_resource type="Resource" path="res://awaken/paths/heaven.tres" id="p6"]
+[ext_resource type="Resource" path="res://awaken/paths/tiger.tres" id="p7"]
+
+[node name="Weapon" type="Control"]
+mouse_filter = 1
+script = ExtResource("1")
+book = ExtResource("jobs")
+relics = Array[ExtResource("u")]([ExtResource("r0"), ExtResource("r1"), ExtResource("r2"), ExtResource("r3"), ExtResource("r4"), ExtResource("r5"), ExtResource("r6"), ExtResource("r7")])
+paths = Array[ExtResource("w")]([ExtResource("p0"), ExtResource("p1"), ExtResource("p2"), ExtResource("p3"), ExtResource("p4"), ExtResource("p5"), ExtResource("p6"), ExtResource("p7")])

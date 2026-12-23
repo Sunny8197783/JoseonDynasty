@@ -1,8 +1,9 @@
-[gd_resource type="Resource" script_class="Upgrade" load_steps=10 format=3]
+[gd_resource type="Resource" script_class="Upgrade" load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://growth/upgrade.gd" id="1"]
 [ext_resource type="Script" path="res://growth/growth_step.gd" id="3"]
 [ext_resource type="Texture2D" path="res://growth/fan.png" id="2"]
+[ext_resource type="Texture2D" path="res://growth/shaman/fan.png" id="4"]
 
 [sub_resource type="Resource" id="s0"]
 script = ExtResource("3")
@@ -30,27 +31,27 @@ size = 1.0
 
 [sub_resource type="Resource" id="s3"]
 script = ExtResource("3")
-line = "더 자주 부친다"
+line = "더 세게 부친다"
 count = 1
-force = 0.9
-every = 2.6
+force = 1.5
+every = 3.2
 size = 1.0
 
 [sub_resource type="Resource" id="s4"]
 script = ExtResource("3")
-line = "바람이 더 커진다"
+line = "더 자주 부친다"
 count = 1
-force = 0.9
-every = 2.6
-size = 1.2
+force = 1.5
+every = 2.4
+size = 1.0
 
 [sub_resource type="Resource" id="s5"]
 script = ExtResource("3")
 line = "더 세게 부친다"
 count = 1
-force = 1.3
-every = 2.6
-size = 1.2
+force = 2.4
+every = 2.4
+size = 1.0
 
 [resource]
 script = ExtResource("1")
@@ -58,4 +59,7 @@ id = &"fan"
 kind = 8
 title = "부채"
 picture = ExtResource("2")
+pictures = Dictionary[StringName, Texture2D]({
+&"shaman": ExtResource("4")
+})
 steps = Array[ExtResource("3")]([SubResource("s0"), SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4"), SubResource("s5")])

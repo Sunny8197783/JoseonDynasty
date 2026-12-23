@@ -1,8 +1,17 @@
-[gd_resource type="Resource" script_class="GhostData" load_steps=33 format=3]
+[gd_resource type="Resource" script_class="GhostData" load_steps=55 format=3]
 
 [ext_resource type="Script" path="res://enemy/ghost_data.gd" id="1"]
 [ext_resource type="Script" path="res://enemy/boss_habit.gd" id="8"]
-[ext_resource type="Resource" path="res://enemy/subi.tres" id="9"]
+[ext_resource type="Script" path="res://enemy/tricks/boss_trick.gd" id="t0"]
+[ext_resource type="Script" path="res://enemy/tricks/trick_slam.gd" id="t1"]
+[ext_resource type="Script" path="res://enemy/tricks/trick_sweep.gd" id="t2"]
+[ext_resource type="Script" path="res://enemy/tricks/trick_charge.gd" id="t3"]
+[ext_resource type="Script" path="res://enemy/tricks/trick_fissure.gd" id="t4"]
+[ext_resource type="Script" path="res://enemy/tricks/trick_leap.gd" id="t5"]
+[ext_resource type="Script" path="res://enemy/tricks/trick_rocks.gd" id="t6"]
+[ext_resource type="Script" path="res://enemy/tricks/trick_roar.gd" id="t7"]
+[ext_resource type="Script" path="res://enemy/tricks/trick_kneel.gd" id="t8"]
+[ext_resource type="Script" path="res://enemy/boss_phase.gd" id="ph"]
 [ext_resource type="Texture2D" path="res://enemy/dueok_walk1.png" id="p0"]
 [ext_resource type="Texture2D" path="res://enemy/dueok_walk2.png" id="p1"]
 [ext_resource type="Texture2D" path="res://enemy/dueok_walk3.png" id="p2"]
@@ -32,28 +41,115 @@
 [ext_resource type="Texture2D" path="res://enemy/dueok_drift.png" id="p26"]
 [ext_resource type="Texture2D" path="res://enemy/dueok_reel.png" id="p27"]
 
+[sub_resource type="Resource" id="slam"]
+script = ExtResource("t1")
+windup = 1.05
+rest = 0.75
+radius = 165.0
+reach = 205.0
+
+[sub_resource type="Resource" id="sweep"]
+script = ExtResource("t2")
+windup = 1.05
+rest = 0.7
+radius = 185.0
+ahead = 125.0
+
+[sub_resource type="Resource" id="charge"]
+script = ExtResource("t3")
+windup = 1.0
+rest = 0.75
+speed = 760.0
+seconds = 0.7
+
+[sub_resource type="Resource" id="fissure"]
+script = ExtResource("t4")
+windup = 1.05
+rest = 0.75
+
+[sub_resource type="Resource" id="leap"]
+script = ExtResource("t5")
+windup = 1.05
+rest = 0.8
+
+[sub_resource type="Resource" id="triple"]
+script = ExtResource("t5")
+windup = 1.05
+rest = 1.5
+times = 3
+again = 0.45
+
+[sub_resource type="Resource" id="rocks"]
+script = ExtResource("t6")
+rest = 0.3
+
+[sub_resource type="Resource" id="cross"]
+script = ExtResource("t4")
+windup = 1.25
+rest = 0.9
+length = 900.0
+width = 90.0
+ways = 6
+spread = 1.0471976
+again = 0.85
+
+[sub_resource type="Resource" id="roar"]
+script = ExtResource("t7")
+seconds = 1.5
+
+[sub_resource type="Resource" id="kneel"]
+script = ExtResource("t8")
+seconds = 2.5
+
+[sub_resource type="Resource" id="one"]
+script = ExtResource("ph")
+until = 0.65
+every = 1.5
+near = Array[ExtResource("t0")]([SubResource("slam"), SubResource("sweep")])
+far = Array[ExtResource("t0")]([SubResource("charge"), SubResource("fissure"), SubResource("leap")])
+
+[sub_resource type="Resource" id="two"]
+script = ExtResource("ph")
+until = 0.3
+every = 1.25
+opening = SubResource("rocks")
+near = Array[ExtResource("t0")]([SubResource("slam"), SubResource("sweep"), SubResource("triple")])
+far = Array[ExtResource("t0")]([SubResource("charge"), SubResource("fissure"), SubResource("triple"), SubResource("rocks")])
+
+[sub_resource type="Resource" id="three"]
+script = ExtResource("ph")
+every = 0.95
+opening = SubResource("cross")
+near = Array[ExtResource("t0")]([SubResource("slam"), SubResource("sweep"), SubResource("triple"), SubResource("cross")])
+far = Array[ExtResource("t0")]([SubResource("charge"), SubResource("triple"), SubResource("rocks"), SubResource("cross")])
+
 [sub_resource type="Resource" id="habit"]
 script = ExtResource("8")
-every = 2.3
-reach = 640.0
-windup = 1.05
-fury = 0.6
-servants = ExtResource("9")
+every = 1.5
+reach = 1600.0
+keep = 126.0
+phases = Array[ExtResource("ph")]([SubResource("one"), SubResource("two"), SubResource("three")])
+roar = SubResource("roar")
+kneel = SubResource("kneel")
+tricks = Array[ExtResource("t0")]([SubResource("slam"), SubResource("sweep"), SubResource("charge"), SubResource("fissure"), SubResource("leap"), SubResource("triple"), SubResource("rocks"), SubResource("cross"), SubResource("roar"), SubResource("kneel")])
 
 [resource]
 script = ExtResource("1")
 title = "두억시니"
 hint = "땅을 부순다"
-health = 290.0
-speed = 105.0
+health = 8500.0
+endure = 50.0
+speed = 118.0
 experience = 60.0
 weight = 40.0
-radius = 58.0
-picture_scale = 0.44
+radius = 74.0
+picture_scale = 0.68
 foot = Vector2(360, 630)
 floats = false
-boss = true
-stride = 13.0
+rank = 2
+heavy = true
+id = &"dueok"
+stride = 20.0
 habit = SubResource("habit")
 walk = Array[Texture2D]([ExtResource("p0"), ExtResource("p1"), ExtResource("p2"), ExtResource("p3"), ExtResource("p4"), ExtResource("p5"), ExtResource("p6"), ExtResource("p7")])
 acts = Dictionary[StringName, Array]({
@@ -68,6 +164,7 @@ acts = Dictionary[StringName, Array]({
 &"run": [ExtResource("p19"), ExtResource("p20")],
 &"skid": [ExtResource("p21")],
 &"leap": [ExtResource("p22")],
+&"kneel": [ExtResource("p11")],
 &"roar_ready": [ExtResource("p23")],
 &"roar": [ExtResource("p24"), ExtResource("p25")]
 })

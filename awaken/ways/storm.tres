@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="Awakening" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://awaken/awakening.gd" id="1"]
+[ext_resource type="Texture2D" path="res://awaken/pages/storm.png" id="2"]
+[ext_resource type="Script" path="res://awaken/arts/art_storm.gd" id="3"]
+[ext_resource type="Texture2D" path="res://awaken/pages/shaman/storm.png" id="shaman"]
+
+[resource]
+script = ExtResource("1")
+id = &"storm"
+title = "옮겨붙는 번개"
+line = "벼락이 떨어진 자리에서\n옆 귀신에게 옮겨붙는다"
+good = 0
+page = ExtResource("2")
+pages = Dictionary[StringName, Texture2D]({
+&"shaman": ExtResource("shaman")
+})
+art = ExtResource("3")

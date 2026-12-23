@@ -25,6 +25,7 @@ func blow(from: Vector2, toward: Vector2, size: float) -> void:
 		_flight.kill()
 	aim = toward
 	volley += 1
+	swing = volley
 	_from = from - aim * 90.0
 	global_position = from
 	rotation = aim.angle()

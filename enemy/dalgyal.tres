@@ -6,6 +6,7 @@
 
 [resource]
 script = ExtResource("1")
+id = &"dalgyal"
 title = "달걀귀신"
 hint = "떼로 온다"
 health = 12.0

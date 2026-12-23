@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="Training" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://growth/training.gd" id="1"]
+[ext_resource type="Texture2D" path="res://growth/pull.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"pull"
+title = "넋불 끌기"
+line = "넋불이 멀리서 온다"
+picture = ExtResource("2")
+stat = 5
+each = 0.1
+prices = Array[int]([30, 60, 100, 150])

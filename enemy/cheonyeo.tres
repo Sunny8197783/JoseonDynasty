@@ -21,6 +21,7 @@ windup = 0.8
 
 [resource]
 script = ExtResource("1")
+id = &"cheonyeo"
 title = "처녀귀신"
 hint = "눈물을 쏜다"
 health = 20.0

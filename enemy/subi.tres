@@ -6,6 +6,7 @@
 
 [resource]
 script = ExtResource("1")
+id = &"subi"
 title = "잡귀"
 hint = "달려든다"
 health = 6.0

@@ -6,7 +6,7 @@
 
 [sub_resource type="Resource" id="s0"]
 script = ExtResource("3")
-line = "더 자주 부른다"
+line = "더 자주 떨어진다"
 count = 1
 force = 1.0
 every = 0.92
@@ -14,7 +14,7 @@ size = 1.0
 
 [sub_resource type="Resource" id="s1"]
 script = ExtResource("3")
-line = "더 자주 부른다"
+line = "더 자주 떨어진다"
 count = 1
 force = 1.0
 every = 0.85
@@ -22,7 +22,7 @@ size = 1.0
 
 [sub_resource type="Resource" id="s2"]
 script = ExtResource("3")
-line = "더 자주 부른다"
+line = "더 자주 떨어진다"
 count = 1
 force = 1.0
 every = 0.78
@@ -30,7 +30,7 @@ size = 1.0
 
 [sub_resource type="Resource" id="s3"]
 script = ExtResource("3")
-line = "더 자주 부른다"
+line = "더 자주 떨어진다"
 count = 1
 force = 1.0
 every = 0.72
@@ -38,7 +38,7 @@ size = 1.0
 
 [sub_resource type="Resource" id="s4"]
 script = ExtResource("3")
-line = "더 자주 부른다"
+line = "더 자주 떨어진다"
 count = 1
 force = 1.0
 every = 0.66
@@ -46,7 +46,7 @@ size = 1.0
 
 [sub_resource type="Resource" id="s5"]
 script = ExtResource("3")
-line = "더 자주 부른다"
+line = "더 자주 떨어진다"
 count = 1
 force = 1.0
 every = 0.6
@@ -56,7 +56,7 @@ size = 1.0
 script = ExtResource("1")
 id = &"fast_bell"
 kind = 2
-title = "잰 손놀림"
+title = "잦은 벼락"
 picture = ExtResource("2")
 steps = Array[ExtResource("3")]([SubResource("s0"), SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4"), SubResource("s5")])
 job = &"shaman"

@@ -2,7 +2,7 @@ class_name Save
 ## 저장 파일 하나. 기록, 설정, 고른 스테이지, 열어 둔 것(무구·수호신·능력치·스테이지)을 담는다.
 ## 모르는 칸은 지우지 않고 그대로 되쓴다. 그래서 새 탭이 칸을 더해도 예전 저장 파일이 그대로 열린다.
 
-const VERSION := 1
+const VERSION := 2
 
 ## 시험할 때는 진짜 기록을 건드리지 않게 다른 파일을 쓴다.
 static var path := "user://save.json"
@@ -116,6 +116,9 @@ static func _read() -> void:
 		var reader := JSON.new()
 		if reader.parse(words) == OK and reader.data is Dictionary:
 			_data = reader.data
+			if int(_number(_data.get("version"))) < VERSION:      # 옮기기 전의 파일을 옆에 남겨 둔다
+				DirAccess.copy_absolute(path, path + ".v%d.bak" % int(_number(_data.get("version"))))
+				SaveLift.lift(_data)
 		elif DirAccess.rename_absolute(path, path + ".broken") != OK:      # 망가진 파일은 옆에 남겨 두고 새로 시작한다
 			_locked = true
 	_data["version"] = maxi(VERSION, int(_number(_data.get("version"))))

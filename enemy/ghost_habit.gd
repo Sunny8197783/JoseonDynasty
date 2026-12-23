@@ -14,6 +14,11 @@ extends Resource
 @export var fury := 1.0
 
 
+## 귀신이 나타났다. 지니고 다닐 것이 있으면 여기서 단다(Ghost.kit).
+func arrive(_ghost: Ghost) -> void:
+	pass
+
+
 ## 지금 시작할 만한가
 func fits(ghost: Ghost, goal: Vector2) -> bool:
 	return ghost.global_position.distance_to(goal) < reach
@@ -26,6 +31,13 @@ func begin(_ghost: Ghost, _goal: Vector2) -> void:
 ## 하는 동안 매 순간 불린다. 다 했으면 true
 func act(_ghost: Ghost, _goal: Vector2, _delta: float) -> bool:
 	return true
+
+
+## 머리끝까지 화면에 들어왔는가. 큰 보스는 이때부터 무엇을 해야 누가 하는지 보인다.
+static func shown(ghost: Ghost) -> bool:
+	var seen := ghost.pack.camera.seen().grow(-70.0)
+	var tall := ghost.data.foot.y * ghost.data.picture_scale
+	return seen.grow_side(SIDE_TOP, -tall).has_point(ghost.global_position)
 
 
 ## 돌진이 실제로 닿는 자리(길이, 너비). 멈추며 미끄러지는 만큼과 두 몸의 크기까지 넣어, 붉은 자국 밖에서는 맞지 않게 한다.

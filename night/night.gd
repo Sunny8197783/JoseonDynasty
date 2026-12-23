@@ -1,8 +1,10 @@
 class_name Night
 extends CanvasModulate
-## 하룻밤이 흐른다. 시간에 따라 귀신을 부르고 하늘빛을 바꾸고, 새벽까지 버티면 판을 끝낸다.
+## 하룻밤이 흐른다. 시간에 따라 귀신을 부르고 하늘빛을 바꾼다. 마지막 보스를 쓰러뜨리면(finish) 날이 밝고 판이 끝난다.
 
 signal warned(words: String)
+## 마지막 보스가 올 때가 되었다. 이제 떼도 하늘도 멈추고, finish()를 불러야 날이 밝는다.
+signal last_came
 signal dawned
 
 ## 떼가 오기 전에 미리 알리는 시간
@@ -16,6 +18,8 @@ const DAYBREAK := Color(1.0, 0.985, 0.95)
 ## 이번 판에 버틴 시간(초)
 var seconds := 0.0
 var over := false
+## 마지막 보스와 싸우는 중인가
+var lasting := false
 
 var _hour := 0
 var _next_warning := 0
@@ -48,11 +52,14 @@ func _physics_process(delta: float) -> void:
 	if over or player.fallen() or get_tree().paused:
 		return
 	seconds += delta
+	if lasting:
+		return
 	color = plan.sky.sample(seconds / plan.length)
 	_set_pace()
 	_run_events()
-	if seconds >= plan.length:
-		_break_day()
+	if seconds >= plan.last_at:
+		lasting = true
+		last_came.emit()
 
 
 func _set_pace() -> void:
@@ -83,7 +90,10 @@ func _run_events() -> void:
 		ghosts.call_many(event.kind, event.count, event.sides)
 
 
-func _break_day() -> void:
+## 마지막 보스가 쓰러졌다. 날이 밝는다.
+func finish() -> void:
+	if over:
+		return
 	over = true
 	_bell.play()
 	create_tween().tween_property(self, "color", DAYBREAK, 1.4)

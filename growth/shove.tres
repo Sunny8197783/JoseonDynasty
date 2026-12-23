@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="Upgrade" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://growth/upgrade.gd" id="1"]
+[ext_resource type="Script" path="res://growth/growth_step.gd" id="3"]
+[ext_resource type="Texture2D" path="res://growth/shove.png" id="2"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("3")
+line = "귀신을 더 멀리 민다"
+count = 1
+force = 1.2
+every = 1.0
+size = 1.0
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("3")
+line = "귀신을 더 멀리 민다"
+count = 1
+force = 1.4
+every = 1.0
+size = 1.0
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("3")
+line = "귀신을 더 멀리 민다"
+count = 1
+force = 1.6
+every = 1.0
+size = 1.0
+
+[resource]
+script = ExtResource("1")
+id = &"shove"
+kind = 5
+stat = 9
+title = "묵직한 손"
+picture = ExtResource("2")
+steps = Array[ExtResource("3")]([SubResource("s0"), SubResource("s1"), SubResource("s2")])

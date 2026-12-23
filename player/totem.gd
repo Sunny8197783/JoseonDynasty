@@ -25,13 +25,18 @@ const THIN := 0.3
 const COVER := Vector2(74, 200)
 
 var ink: InkMarks
+## 깨달음이 바꾸는 것: 그림과 키, 기운 각도
+var picture: Texture2D = POST
+var tall := TALL
+var lean := 0.0
+## 선 뒤로 몇 번 굴렀는가
+var beats := 0
 
 var _age := 0.0
 var _stay := 3.6
 var _size := 1.0
 var _hit := 9.0
 var _ticks := 0
-var _beats := 0
 var _since := 9.0
 var _shown := 1.0
 
@@ -48,7 +53,7 @@ func plant(at: Vector2, size: float, stay: float, hit: float, after: float) -> v
 	_stay = stay
 	_hit = hit
 	_age = -after
-	_beats = 0
+	beats = 0
 	_ticks = 0
 	_since = 9.0
 	show()
@@ -62,7 +67,7 @@ func _physics_process(delta: float) -> void:
 	_ticks = maxi(_ticks - 1, 0)
 	if _age > FALL + _stay + LEAVE:
 		hide()
-	elif _age >= FALL + BEAT * _beats and _age < FALL + _stay:
+	elif _age >= FALL + BEAT * beats and _age < FALL + _stay:
 		_pound()
 	queue_redraw()
 
@@ -75,11 +80,12 @@ func clear_view(of: Vector2, delta: float) -> void:
 
 
 func _pound() -> void:
-	var first := _beats == 0
-	_beats += 1
+	var first := beats == 0
+	beats += 1
 	_since = 0.0
 	_ticks = LIVE_TICKS
 	volley += 1
+	swing = next_swing()
 	damage = _hit * (1.0 if first else 0.6)
 	ink.thud(global_position + Vector2(0, -2), Vector2(30, 10))
 	pounded.emit(0.36 if first else 0.0)
@@ -110,11 +116,12 @@ func _draw() -> void:
 		var half := Vector2(1.0, FLOOR) * RADIUS * _size / RING_AT * lerpf(0.35, 1.0, ease(ring, 0.3))
 		draw_texture_rect(RING, Rect2(-half, half * 2.0), false, Color(1, 1, 1, 1.0 - ring * ring))
 	# 다음 박자 바로 앞에 살짝 뛰어올랐다가 내려찍는다.
-	var until := FALL + BEAT * _beats - _age
+	var until := FALL + BEAT * beats - _age
 	var up := HIGH * (1.0 - fall) * (1.0 - fall * 0.4)
-	if _beats > 0 and until < HOP and _age + until < FALL + _stay:
+	if beats > 0 and until < HOP and _age + until < FALL + _stay:
 		up = HOP_HIGH * sin(clampf(1.0 - until / HOP, 0.0, 1.0) * PI)
 	var squash := 0.20 * exp(-_since * 13.0) * cos(_since * 30.0)
-	var tall := TALL * (1.0 - squash) * (0.35 + 0.65 * left)
-	var wide := POST.get_width() * TALL / POST.get_height() * (1.0 + squash * 0.8)
-	draw_texture_rect(POST, Rect2(-wide * 0.5, -tall + 8.0 - up, wide, tall), false, Color(1, 1, 1, left * _shown))
+	var high := tall * (1.0 - squash) * (0.35 + 0.65 * left)
+	var wide := picture.get_width() * tall / picture.get_height() * (1.0 + squash * 0.8)
+	draw_set_transform(Vector2(0, -up), lean * minf(up / HOP_HIGH, 1.0))      # 뛸 때만 기울어 마주 본 쪽으로 구른다
+	draw_texture_rect(picture, Rect2(-wide * 0.5, 8.0 - high, wide, high), false, Color(1, 1, 1, left * _shown))

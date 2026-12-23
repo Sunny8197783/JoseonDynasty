@@ -18,6 +18,8 @@ var seek_any := Callable()
 ## 보스의 자리를 돌려주는 함수. 없으면 INF
 var seek_boss := Callable()
 var posts: Array[Totem] = []
+## 깨달음이 세우는 법을 바꿀 때 끼우는 함수. (자리, 크기, 한 방, 늦게 서는 시간)을 받는다. 비어 있으면 하나씩 세운다.
+var stand := Callable()
 
 var _until := 0.5
 var _next := 0
@@ -56,6 +58,9 @@ func tend(at: Vector2, damage: float, delta: float) -> void:
 		return
 	_until = step.every
 	for i in picked.size():
+		if stand.is_valid():
+			stand.call(picked[i], step.size, damage * step.force, i * 0.18)
+			continue
 		posts[_next].plant(_beside(picked[i], at), step.size, STAY, damage * step.force, i * 0.18)
 		_next = (_next + 1) % KEPT
 

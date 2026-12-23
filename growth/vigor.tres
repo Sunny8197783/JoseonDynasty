@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="Upgrade" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://growth/upgrade.gd" id="1"]
+[ext_resource type="Script" path="res://growth/growth_step.gd" id="3"]
+[ext_resource type="Texture2D" path="res://growth/vigor.png" id="2"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("3")
+line = "목숨이 한 획 는다"
+count = 1
+force = 1.0
+every = 1.0
+size = 1.0
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("3")
+line = "목숨이 한 획 는다"
+count = 1
+force = 2.0
+every = 1.0
+size = 1.0
+
+[resource]
+script = ExtResource("1")
+id = &"vigor"
+kind = 5
+stat = 7
+title = "질긴 목숨"
+picture = ExtResource("2")
+steps = Array[ExtResource("3")]([SubResource("s0"), SubResource("s1")])

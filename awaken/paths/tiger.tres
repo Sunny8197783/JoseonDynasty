@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="WeaponPath" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://awaken/weapon_path.gd" id="1"]
+[ext_resource type="Script" path="res://awaken/awakening.gd" id="2"]
+[ext_resource type="Resource" path="res://awaken/ways/king.tres" id="w0"]
+[ext_resource type="Resource" path="res://awaken/ways/guardian.tres" id="w1"]
+
+[resource]
+script = ExtResource("1")
+weapon = &"tiger"
+title = "호랑이"
+icon = &"tiger"
+job = &""
+how = 0
+many = 2
+need = 6
+ways = Array[ExtResource("2")]([ExtResource("w0"), ExtResource("w1")])

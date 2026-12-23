@@ -25,6 +25,7 @@ windup = 0.65
 
 [resource]
 script = ExtResource("1")
+id = &"mongdal"
 title = "몽달귀신"
 hint = "돌진한다"
 health = 18.0

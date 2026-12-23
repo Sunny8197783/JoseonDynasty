@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="NightPlan" load_steps=31 format=3]
+[gd_resource type="Resource" script_class="NightPlan" load_steps=41 format=3]
 
 [ext_resource type="Script" path="res://night/night_plan.gd" id="p"]
 [ext_resource type="Script" path="res://night/night_hour.gd" id="h"]
@@ -10,6 +10,8 @@
 [ext_resource type="Resource" path="res://enemy/mongdal.tres" id="4"]
 [ext_resource type="Resource" path="res://enemy/cheonyeo.tres" id="5"]
 [ext_resource type="Resource" path="res://enemy/dueok.tres" id="6"]
+[ext_resource type="Resource" path="res://enemy/gumiho.tres" id="7"]
+[ext_resource type="Resource" path="res://enemy/saja.tres" id="8"]
 
 [sub_resource type="Gradient" id="sky"]
 offsets = PackedFloat32Array(0, 0.22, 0.6, 0.86, 1)
@@ -18,62 +20,86 @@ colors = PackedColorArray(1, 0.98, 0.95, 1, 0.92, 0.91, 0.90, 1, 0.80, 0.79, 0.7
 [sub_resource type="Resource" id="h0"]
 script = ExtResource("h")
 at = 0.0
-every = 1.05
-crowd = 14
+every = 1.0
+crowd = 16
 toughness = 1.0
 haste = 1.0
 
 [sub_resource type="Resource" id="h1"]
 script = ExtResource("h")
-at = 30.0
-every = 0.8
-crowd = 22
-toughness = 1.0
-haste = 1.02
+at = 45.0
+every = 0.86
+crowd = 23
+toughness = 1.05
+haste = 1.01
 
 [sub_resource type="Resource" id="h2"]
 script = ExtResource("h")
-at = 60.0
-every = 0.64
-crowd = 33
-toughness = 1.15
-haste = 1.05
+at = 90.0
+every = 0.78
+crowd = 28
+toughness = 1.12
+haste = 1.02
 
 [sub_resource type="Resource" id="h3"]
 script = ExtResource("h")
-at = 120.0
-every = 0.45
-crowd = 55
-toughness = 1.5
-haste = 1.1
+at = 170.0
+every = 0.62
+crowd = 42
+toughness = 1.4
+haste = 1.04
 
 [sub_resource type="Resource" id="h4"]
 script = ExtResource("h")
-at = 180.0
-every = 0.34
-crowd = 80
-toughness = 2.0
-haste = 1.17
+at = 210.0
+every = 0.5
+crowd = 55
+toughness = 1.75
+haste = 1.05
 
 [sub_resource type="Resource" id="h5"]
 script = ExtResource("h")
-at = 240.0
-every = 0.23
-crowd = 118
-toughness = 2.5
-haste = 1.25
+at = 270.0
+every = 0.4
+crowd = 74
+toughness = 2.4
+haste = 1.07
 
 [sub_resource type="Resource" id="h6"]
 script = ExtResource("h")
-at = 300.0
-every = 0.17
-crowd = 155
-toughness = 3.2
-haste = 1.36
+at = 340.0
+every = 0.3
+crowd = 100
+toughness = 3.5
+haste = 1.1
+
+[sub_resource type="Resource" id="h7"]
+script = ExtResource("h")
+at = 380.0
+every = 0.24
+crowd = 124
+toughness = 4.5
+haste = 1.13
+
+[sub_resource type="Resource" id="h8"]
+script = ExtResource("h")
+at = 450.0
+every = 0.18
+crowd = 158
+toughness = 6.2
+haste = 1.16
+
+[sub_resource type="Resource" id="h9"]
+script = ExtResource("h")
+at = 520.0
+every = 0.13
+crowd = 195
+toughness = 8.5
+haste = 1.18
 
 [sub_resource type="Resource" id="e0"]
 script = ExtResource("e")
-at = 45.0
+at = 60.0
 kind = ExtResource("3")
 count = 8
 sides = 1
@@ -81,15 +107,15 @@ warning = "잡귀 떼가 달려온다"
 
 [sub_resource type="Resource" id="e1"]
 script = ExtResource("e")
-at = 75.0
+at = 100.0
 kind = ExtResource("1")
-count = 18
+count = 15
 sides = 1
 warning = "귀신 떼가 몰려온다"
 
 [sub_resource type="Resource" id="e2"]
 script = ExtResource("e")
-at = 105.0
+at = 125.0
 kind = ExtResource("2")
 count = 1
 sides = 1
@@ -97,77 +123,119 @@ warning = "커다란 귀신이 온다"
 
 [sub_resource type="Resource" id="e3"]
 script = ExtResource("e")
-at = 130.0
+at = 145.0
 kind = ExtResource("3")
-count = 22
+count = 12
 sides = 2
 warning = "잡귀 떼가 달려온다"
 
 [sub_resource type="Resource" id="e4"]
 script = ExtResource("e")
-at = 155.0
+at = 170.0
+kind = ExtResource("7")
+count = 1
+sides = 1
+warning = "구미호가 온다"
+
+[sub_resource type="Resource" id="e5"]
+script = ExtResource("e")
+at = 230.0
 kind = ExtResource("2")
 count = 1
 sides = 1
 warning = "커다란 귀신이 온다"
 
-[sub_resource type="Resource" id="e5"]
+[sub_resource type="Resource" id="e6"]
 script = ExtResource("e")
-at = 172.0
+at = 255.0
 kind = ExtResource("1")
-count = 34
+count = 30
 sides = 4
 warning = "귀신 떼가 몰려온다"
 
-[sub_resource type="Resource" id="e6"]
+[sub_resource type="Resource" id="e7"]
 script = ExtResource("e")
-at = 200.0
+at = 300.0
 kind = ExtResource("2")
 count = 2
 sides = 2
 warning = "커다란 귀신이 온다"
 
-[sub_resource type="Resource" id="e7"]
-script = ExtResource("e")
-at = 230.0
-kind = ExtResource("6")
-count = 1
-sides = 1
-warning = "두억시니가 온다"
-
 [sub_resource type="Resource" id="e8"]
 script = ExtResource("e")
-at = 272.0
+at = 320.0
 kind = ExtResource("3")
-count = 32
+count = 30
 sides = 4
 warning = "잡귀 떼가 달려온다"
 
+[sub_resource type="Resource" id="e9"]
+script = ExtResource("e")
+at = 340.0
+kind = ExtResource("8")
+count = 1
+sides = 1
+warning = "저승사자가 온다"
+
+[sub_resource type="Resource" id="e10"]
+script = ExtResource("e")
+at = 400.0
+kind = ExtResource("1")
+count = 40
+sides = 4
+warning = "귀신 떼가 몰려온다"
+
+[sub_resource type="Resource" id="e11"]
+script = ExtResource("e")
+at = 430.0
+kind = ExtResource("2")
+count = 2
+sides = 2
+warning = "커다란 귀신이 온다"
+
+[sub_resource type="Resource" id="e12"]
+script = ExtResource("e")
+at = 470.0
+kind = ExtResource("3")
+count = 36
+sides = 4
+warning = "잡귀 떼가 달려온다"
+
+[sub_resource type="Resource" id="e13"]
+script = ExtResource("e")
+at = 495.0
+kind = ExtResource("2")
+count = 3
+sides = 2
+warning = "커다란 귀신이 온다"
+
 [sub_resource type="Resource" id="g0"]
 script = ExtResource("g")
-at = 50.0
+at = 70.0
 kind = ExtResource("3")
 share = 0.14
-most = 20
+most = 24
 
 [sub_resource type="Resource" id="g1"]
 script = ExtResource("g")
-at = 85.0
+at = 195.0
 kind = ExtResource("4")
 share = 0.06
-most = 6
+most = 7
 
 [sub_resource type="Resource" id="g2"]
 script = ExtResource("g")
-at = 140.0
+at = 215.0
 kind = ExtResource("5")
 share = 0.05
-most = 5
+most = 6
 
 [resource]
 script = ExtResource("p")
-length = 300.0
-hours = Array[ExtResource("h")]([SubResource("h0"), SubResource("h1"), SubResource("h2"), SubResource("h3"), SubResource("h4"), SubResource("h5"), SubResource("h6")])
-events = Array[ExtResource("e")]([SubResource("e0"), SubResource("e1"), SubResource("e2"), SubResource("e3"), SubResource("e4"), SubResource("e5"), SubResource("e6"), SubResource("e7"), SubResource("e8")])
+length = 600.0
+last = ExtResource("6")
+last_at = 516.0
+hours = Array[ExtResource("h")]([SubResource("h0"), SubResource("h1"), SubResource("h2"), SubResource("h3"), SubResource("h4"), SubResource("h5"), SubResource("h6"), SubResource("h7"), SubResource("h8"), SubResource("h9")])
+events = Array[ExtResource("e")]([SubResource("e0"), SubResource("e1"), SubResource("e2"), SubResource("e3"), SubResource("e4"), SubResource("e5"), SubResource("e6"), SubResource("e7"), SubResource("e8"), SubResource("e9"), SubResource("e10"), SubResource("e11"), SubResource("e12"), SubResource("e13")])
 guests = Array[ExtResource("g")]([SubResource("g0"), SubResource("g1"), SubResource("g2")])
 sky = SubResource("sky")

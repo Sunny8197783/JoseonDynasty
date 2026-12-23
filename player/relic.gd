@@ -17,6 +17,8 @@ var _busy := false
 ## 휘두르느라 주인공 앞에 붙어 있어 제자리로 따라가지 않는다.
 var _held := false
 var _clock := 0.0
+## 움직이는 동안 그려지는 앞뒤 자리
+var _front := 2
 
 
 func _init() -> void:
@@ -58,6 +60,7 @@ func strike(_at: Vector2, _target: Vector2, _damage: float) -> void:
 
 func drift(at: Vector2, delta: float) -> void:
 	_clock += delta
+	z_index = _front if _busy else -1      # 쉬는 동안에는 주인공의 삿갓을 가리지 않게 뒤에 떠 있다
 	if not step or _held:
 		return
 	var goal := at + home + Vector2(0, BOB * sin(_clock * 2.4))

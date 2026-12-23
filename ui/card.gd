@@ -1,6 +1,6 @@
 class_name Card
 extends Control
-## 족자 한 장. 강화의 그림과 이름, 한 줄 설명, 몇 번째 고르는 것인지를 보여 준다.
+## 족자 한 장. 강화의 갈래와 그림과 이름, 한 줄 설명, 고르면 얼마나 오르는지, 몇 번째 고르는 것인지를 보여 준다.
 
 signal pointed
 signal pressed
@@ -19,6 +19,9 @@ var _tween: Tween
 @onready var _title: Label = $Title
 @onready var _line: Label = $Line
 @onready var _dots: Control = $Dots
+@onready var _sort: Label = get_node_or_null(^"Sort")
+@onready var _gain: Label = get_node_or_null(^"Gain")
+@onready var _total: Label = get_node_or_null(^"Total")
 
 
 func _ready() -> void:
@@ -33,16 +36,13 @@ func _gui_input(event: InputEvent) -> void:
 
 
 ## home에 걸고 위에서부터 펼친다.
-func unroll(upgrade: Upgrade, have: int, home: Vector2, after: float) -> void:
+func unroll(upgrade: Upgrade, have: int, job: StringName, home: Vector2, after: float) -> void:
 	_upgrade = upgrade
 	_have = have
 	_home = home
 	position = home
 	z_index = 0
-	_picture.texture = upgrade.picture
-	_title.text = upgrade.title
-	var step := upgrade.after(have)
-	_line.text = step.line if step else upgrade.line
+	_write(upgrade, have, job)
 	_dots.queue_redraw()
 	pivot_offset = Vector2(size.x * 0.5, 0.0)
 	scale = Vector2(1.0, 0.06)
@@ -50,6 +50,17 @@ func unroll(upgrade: Upgrade, have: int, home: Vector2, after: float) -> void:
 	show()
 	_begin().tween_property(self, "scale", Vector2.ONE, 0.32).set_delay(after).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	_tween.tween_property(self, "modulate", Color.WHITE, 0.10).set_delay(after)
+
+
+## 카드에 그림과 말을 적는다.
+func _write(upgrade: Upgrade, have: int, job: StringName) -> void:
+	_picture.texture = upgrade.picture_for(job)
+	_title.text = upgrade.title
+	var step := upgrade.after(have)
+	_line.text = step.line if step else upgrade.line
+	_sort.text = upgrade.sort_of(have)
+	_gain.text = upgrade.gain(have)
+	_total.text = upgrade.total(have)
 
 
 ## 고르려는 카드는 앞으로 나오고 나머지는 물러난다.

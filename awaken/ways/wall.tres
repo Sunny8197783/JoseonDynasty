@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="Awakening" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://awaken/awakening.gd" id="1"]
+[ext_resource type="Texture2D" path="res://awaken/pages/wall.png" id="2"]
+[ext_resource type="Script" path="res://awaken/arts/art_wall.gd" id="3"]
+
+[resource]
+script = ExtResource("1")
+id = &"wall"
+title = "바람벽"
+line = "부채 바람이 벽이 되어\n끝까지 밀어붙인다"
+good = 1
+page = ExtResource("2")
+art = ExtResource("3")

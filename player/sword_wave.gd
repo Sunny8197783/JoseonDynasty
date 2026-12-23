@@ -25,7 +25,8 @@ func _init() -> void:
 	hide()
 
 
-func fly(from: Vector2, toward: Vector2, push := 0.0, size := 1.0) -> void:
+## far는 보통보다 몇 배 멀리 가는가
+func fly(from: Vector2, toward: Vector2, push := 0.0, size := 1.0, far := 1.0) -> void:
 	if _flight:
 		_flight.kill()
 	global_position = from
@@ -37,7 +38,7 @@ func fly(from: Vector2, toward: Vector2, push := 0.0, size := 1.0) -> void:
 	scale = Vector2(0.42, 0.40) * size
 	show()
 	_flight = create_tween().set_parallel()
-	_flight.tween_property(self, ^"global_position", from + aim * (SPEED + push) * SECONDS, SECONDS)
+	_flight.tween_property(self, ^"global_position", from + aim * (SPEED * far + push) * SECONDS, SECONDS)
 	_flight.tween_property(self, ^"frame", LAST_FRAME, SECONDS).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
 	_flight.tween_property(self, ^"scale", Vector2(0.80, 0.80) * size, SECONDS * 0.4).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
 	_flight.chain().tween_callback(hide)

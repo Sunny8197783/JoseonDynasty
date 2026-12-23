@@ -1,0 +1,61 @@
+[gd_resource type="Resource" script_class="Upgrade" load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://growth/upgrade.gd" id="1"]
+[ext_resource type="Script" path="res://growth/growth_step.gd" id="3"]
+[ext_resource type="Texture2D" path="res://growth/pool.png" id="2"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("3")
+line = "고인 먹물이 태운다"
+count = 1
+force = 0.28
+every = 3.6
+size = 0.85
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("3")
+line = "한 웅덩이 더"
+count = 2
+force = 0.28
+every = 3.6
+size = 0.85
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("3")
+line = "더 넓게 고인다"
+count = 2
+force = 0.28
+every = 3.6
+size = 1.0
+
+[sub_resource type="Resource" id="s3"]
+script = ExtResource("3")
+line = "더 세게 태운다"
+count = 2
+force = 0.4
+every = 3.6
+size = 1.0
+
+[sub_resource type="Resource" id="s4"]
+script = ExtResource("3")
+line = "한 웅덩이 더"
+count = 3
+force = 0.4
+every = 3.6
+size = 1.0
+
+[sub_resource type="Resource" id="s5"]
+script = ExtResource("3")
+line = "더 자주 고인다"
+count = 3
+force = 0.4
+every = 2.8
+size = 1.0
+
+[resource]
+script = ExtResource("1")
+id = &"pool"
+kind = 13
+title = "먹물"
+picture = ExtResource("2")
+steps = Array[ExtResource("3")]([SubResource("s0"), SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4"), SubResource("s5")])

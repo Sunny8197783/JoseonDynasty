@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://menu/pause.gd" id="1"]
 [ext_resource type="PackedScene" path="res://menu/menu_panel.tscn" id="2"]
@@ -7,6 +7,8 @@
 [ext_resource type="Resource" path="res://menu/entries/pause_settings.tres" id="5"]
 [ext_resource type="Resource" path="res://menu/entries/home.tres" id="6"]
 [ext_resource type="FontFile" path="res://ui/font/NanumBrushScript-Regular.ttf" id="7"]
+[ext_resource type="Script" path="res://menu/build_sheet.gd" id="8"]
+[ext_resource type="Texture2D" path="res://ui/scroll.png" id="9"]
 
 [node name="Pause" type="CanvasLayer"]
 layer = 7
@@ -31,3 +33,26 @@ vertical_alignment = 1
 [node name="Panel" parent="." instance=ExtResource("2")]
 entries = Array[ExtResource("3")]([ExtResource("4"), ExtResource("5"), ExtResource("6")])
 on_escape = ExtResource("4")
+
+[node name="Place" type="CenterContainer" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 450.0
+offset_right = -14.0
+mouse_filter = 2
+
+[node name="Build" type="Control" parent="Place"]
+custom_minimum_size = Vector2(728, 640)
+mouse_filter = 2
+script = ExtResource("8")
+
+[node name="Sheet" type="NinePatchRect" parent="Place/Build"]
+show_behind_parent = true
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture = ExtResource("9")
+patch_margin_left = 72
+patch_margin_top = 112
+patch_margin_right = 72
+patch_margin_bottom = 112

@@ -29,6 +29,8 @@ var letter := 46
 var ink := INK
 var rim := PAPER
 var hot := RED
+## 밑줄을 글자처럼 붉게 긋는다. 어두운 바탕에서 쓴다.
+var red_line := false
 var chosen := false
 
 var _lit := 0.0
@@ -64,7 +66,10 @@ func _draw() -> void:
 	var color := ink.lerp(hot, _lit)
 	var wide := FONT.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, tall).x
 	var end := wide if kind == Kind.PLAIN else size.x
-	draw_texture_rect_region(LINE, Rect2(-6.0, base + tall * 0.14, (end + 26.0) * _lit, letter * 0.2), Rect2(0, 0, 900.0 * maxf(_lit, 0.01), 48), Color(1, 1, 1, 0.85))
+	if red_line:
+		Brush.underline(self, -6.0, base + tall * 0.18, end + 22.0, 7.0, hot, _lit)
+	else:
+		draw_texture_rect_region(LINE, Rect2(-6.0, base + tall * 0.14, (end + 26.0) * _lit, letter * 0.2), Rect2(0, 0, 900.0 * maxf(_lit, 0.01), 48), Color(1, 1, 1, 0.85))
 	_write(text, 0.0, base, tall, color)
 	if kind == Kind.SWITCH:
 		_write("켬" if value else "끔", size.x - letter * 0.9, base, tall, color)

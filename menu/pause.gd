@@ -11,6 +11,8 @@ signal opened
 static var _away := false
 
 @export var run: Run
+## 족자에 반쯤 가려 잘려 보이는 글자들. 멈춘 동안 감춘다.
+@export var behind: Array[CanvasItem]
 
 ## 자동 시험처럼 창이 뒤에 있어도 흘러야 할 때 끈다.
 var mind_focus := true
@@ -18,6 +20,7 @@ var mind_focus := true
 var _was_full := false
 
 @onready var _panel: MenuPanel = $Panel
+@onready var _build: BuildSheet = $Place/Build
 
 
 func _ready() -> void:
@@ -25,13 +28,17 @@ func _ready() -> void:
 	hide()
 	_panel.awake = false
 	_panel.acted.connect(_on_acted)
+	_panel.covered.connect(func(yes: bool) -> void: ($Place as Control).visible = not yes)
 
 
 func open() -> void:
 	if visible or not run.live():
 		return
-	get_tree().paused = true
+	Halt.hold(get_tree(), &"pause")
 	show()
+	_build.spread(run.growth)
+	for word in behind:
+		word.hide()
 	_panel.awake = true
 	$Panel/List.point(0)
 	opened.emit()
@@ -39,9 +46,11 @@ func open() -> void:
 
 func _on_acted(action: StringName) -> void:
 	_panel.awake = false
+	for word in behind:
+		word.show()
 	if action == &"resume":
 		hide()
-		get_tree().paused = false
+		Halt.release(get_tree(), &"pause")
 	elif action == &"home":
 		hide()      # 멈춘 싸움 위로 먹이 덮인다
 		left.emit()

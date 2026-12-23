@@ -4,7 +4,6 @@
 
 [resource]
 script = ExtResource("1")
-title = "나가기"
+title = "그만두기"
 action = &"quit"
-after_first_night = true
 desktop_only = true

@@ -53,11 +53,13 @@ func open() -> bool:
 func pick(entry: MenuEntry) -> void:
 	if not awake or (_screen and entry == _entry):
 		return
-	var before := _screen
-	_take_down()
 	if not entry.screen:
+		if _screen:      # 펼친 탭을 제대로 닫아야 가렸던 것이 돌아온다
+			close()
 		acted.emit(entry.action)
 		return
+	var before := _screen
+	_take_down()
 	_entry = entry
 	_screen = entry.screen.instantiate()
 	_place.add_child(_screen)

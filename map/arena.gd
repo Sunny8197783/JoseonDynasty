@@ -1,6 +1,10 @@
 class_name Arena
 extends Node2D
 ## 맵. 어두운 비단 위에 놓인 큰 한지 한 장이고, 종이가 끝나는 곳이 맵의 끝이다. 왼쪽 위가 (0, 0)이다.
+## 판 도중에 다른 싸움터(Field)로 바꿔 깔 수 있다.
+
+## 다른 싸움터로 바뀌었다.
+signal changed
 
 const PAPER := preload("res://player/paper.png")
 const BORDER := preload("res://map/border.png")
@@ -18,6 +22,16 @@ const HEAD_ROOM := 58.0
 @export var size := Vector2(3840, 2400)
 ## 맵 끝에 섰을 때 종이 바깥이 보이는 폭
 @export var outside := 90.0
+
+## 지금 깔린 싸움터. 보통 맵이면 null
+var field: Field
+## 싸움터의 풍경
+var scenery: Node2D
+
+## 발이 닿을 수 있는 곳이 가운데의 이 크기까지, 이만큼(0~1) 좁아졌다.
+var _narrow := Vector2.ZERO
+var _narrowed := 0.0
+var _strokes: Array[Line2D] = []
 
 
 func _ready() -> void:
@@ -43,20 +57,55 @@ func _ready() -> void:
 		stroke.texture_mode = Line2D.LINE_TEXTURE_TILE
 		stroke.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 		add_child(stroke)
+		_strokes.append(stroke)
+
+
+## 다른 싸움터를 깐다.
+func change(to: Field) -> void:
+	field = to
+	size = field.size
+	_narrowed = 0.0
+	for stroke in _strokes:
+		stroke.hide()
+	RenderingServer.set_default_clear_color(field.silk)
+	scenery = field.scenery.new()
+	add_child(scenery)
+	queue_redraw()
+	changed.emit()
+
+
+## 발이 닿을 수 있는 곳을 가운데의 to만 남기고 seconds에 걸쳐 좁힌다.
+func tighten(to: Vector2, seconds: float) -> void:
+	_narrow = to
+	create_tween().tween_property(self, "_narrowed", 1.0, seconds).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+
+## 얼마나 좁아졌는가(0~1)
+func tightness() -> float:
+	return _narrowed
 
 
 ## 발이 닿을 수 있는 곳
 func ground() -> Rect2:
+	if field:
+		var whole := Rect2(field.wall.x, field.wall.y, size.x - field.wall.x - field.wall.z, size.y - field.wall.y - field.wall.w)
+		var part := whole.size.lerp(_narrow, _narrowed)
+		return Rect2(whole.get_center() - part * 0.5, part)
 	var edge := FRAME + FRAME_WIDTH * 0.5 + WALL
 	return Rect2(edge, edge + HEAD_ROOM, size.x - edge * 2.0, size.y - edge * 2.0 - HEAD_ROOM)
 
 
 ## 화면에 보일 수 있는 곳
 func view_limit() -> Rect2:
+	if field:
+		return Rect2(Vector2.ZERO, size).grow_individual(field.outside.x, field.outside.y, field.outside.z, field.outside.w)
 	return Rect2(Vector2.ZERO, size).grow(outside)
 
 
 func _draw() -> void:
+	if field:      # 종이 끝은 둘레의 어둠이 덮는다
+		draw_texture_rect(field.paper, view_limit(), true)
+		return
 	var sheet := _torn_edge()
 	for i in 5:      # 종이 두께만큼 드리운 그림자
 		draw_colored_polygon(Transform2D(0.0, Vector2(5.0, 6.0) * (i + 1) * 0.6) * sheet, Color(0, 0, 0, 0.10))

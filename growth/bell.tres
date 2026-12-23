@@ -1,14 +1,15 @@
-[gd_resource type="Resource" script_class="Upgrade" load_steps=10 format=3]
+[gd_resource type="Resource" script_class="Upgrade" load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://growth/upgrade.gd" id="1"]
 [ext_resource type="Script" path="res://growth/growth_step.gd" id="3"]
 [ext_resource type="Texture2D" path="res://growth/bell.png" id="2"]
+[ext_resource type="Texture2D" path="res://growth/shaman/bell.png" id="4"]
 
 [sub_resource type="Resource" id="s0"]
 script = ExtResource("3")
 line = "소리로 둘레를 친다"
 count = 1
-force = 0.5
+force = 0.65
 every = 3.0
 size = 0.85
 
@@ -16,7 +17,7 @@ size = 0.85
 script = ExtResource("3")
 line = "더 넓게 울린다"
 count = 1
-force = 0.5
+force = 0.65
 every = 3.0
 size = 1.0
 
@@ -24,7 +25,7 @@ size = 1.0
 script = ExtResource("3")
 line = "더 세게 울린다"
 count = 1
-force = 0.75
+force = 1.0
 every = 3.0
 size = 1.0
 
@@ -32,30 +33,33 @@ size = 1.0
 script = ExtResource("3")
 line = "더 자주 울린다"
 count = 1
-force = 0.75
-every = 2.5
+force = 1.0
+every = 2.4
 size = 1.0
 
 [sub_resource type="Resource" id="s4"]
 script = ExtResource("3")
-line = "더 넓게 울린다"
+line = "더 세게 울린다"
 count = 1
-force = 0.75
-every = 2.5
-size = 1.25
+force = 1.5
+every = 2.4
+size = 1.0
 
 [sub_resource type="Resource" id="s5"]
 script = ExtResource("3")
 line = "더 세게 울린다"
 count = 1
-force = 1.1
-every = 2.5
-size = 1.25
+force = 2.2
+every = 2.4
+size = 1.0
 
 [resource]
 script = ExtResource("1")
 id = &"bell"
 kind = 7
-title = "방울"
+title = "큰 방울"
 picture = ExtResource("2")
+pictures = Dictionary[StringName, Texture2D]({
+&"shaman": ExtResource("4")
+})
 steps = Array[ExtResource("3")]([SubResource("s0"), SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4"), SubResource("s5")])

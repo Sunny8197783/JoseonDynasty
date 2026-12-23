@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="Awakening" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://awaken/awakening.gd" id="1"]
+[ext_resource type="Texture2D" path="res://awaken/pages/flame.png" id="2"]
+[ext_resource type="Script" path="res://awaken/arts/art_flame.gd" id="3"]
+
+[resource]
+script = ExtResource("1")
+id = &"flame"
+title = "타오르는 부적"
+line = "부적이 귀신에게 붙어\n타오르다 터진다"
+good = 0
+page = ExtResource("2")
+art = ExtResource("3")

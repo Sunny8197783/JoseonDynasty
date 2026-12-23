@@ -9,5 +9,5 @@ script = ExtResource("1")
 id = &"mend"
 kind = 6
 title = "숨 고르기"
-line = "잃은 획이 돌아온다"
+line = "잃은 목숨 한 획이 돌아온다"
 picture = ExtResource("2")

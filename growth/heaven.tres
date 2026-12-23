@@ -60,3 +60,4 @@ title = "천벌"
 picture = ExtResource("2")
 steps = Array[ExtResource("3")]([SubResource("s0"), SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4"), SubResource("s5")])
 job = &"swordsman"
+price = 80

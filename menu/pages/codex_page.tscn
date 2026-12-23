@@ -1,0 +1,22 @@
+[gd_scene load_steps=14 format=3]
+
+[ext_resource type="Script" path="res://menu/pages/codex_page.gd" id="1"]
+[ext_resource type="Resource" path="res://night/stages.tres" id="2"]
+[ext_resource type="Resource" path="res://player/jobs.tres" id="jobs"]
+[ext_resource type="Script" path="res://awaken/weapon_path.gd" id="w"]
+[ext_resource type="Resource" path="res://awaken/paths/sword.tres" id="p0"]
+[ext_resource type="Resource" path="res://awaken/paths/talismans.tres" id="p1"]
+[ext_resource type="Resource" path="res://awaken/paths/bell.tres" id="p2"]
+[ext_resource type="Resource" path="res://awaken/paths/fan.tres" id="p3"]
+[ext_resource type="Resource" path="res://awaken/paths/knives.tres" id="p4"]
+[ext_resource type="Resource" path="res://awaken/paths/totem.tres" id="p5"]
+[ext_resource type="Resource" path="res://awaken/paths/pool.tres" id="p6"]
+[ext_resource type="Resource" path="res://awaken/paths/heaven.tres" id="p7"]
+[ext_resource type="Resource" path="res://awaken/paths/tiger.tres" id="p8"]
+
+[node name="Codex" type="Control"]
+mouse_filter = 1
+script = ExtResource("1")
+stages = ExtResource("2")
+book = ExtResource("jobs")
+paths = Array[ExtResource("w")]([ExtResource("p0"), ExtResource("p1"), ExtResource("p2"), ExtResource("p3"), ExtResource("p4"), ExtResource("p5"), ExtResource("p6"), ExtResource("p7"), ExtResource("p8")])

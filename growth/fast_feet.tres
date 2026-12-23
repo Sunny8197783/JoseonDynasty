@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://growth/upgrade.gd" id="1"]
 [ext_resource type="Script" path="res://growth/growth_step.gd" id="3"]
 [ext_resource type="Texture2D" path="res://growth/fast_feet.png" id="2"]
+[ext_resource type="Texture2D" path="res://growth/shaman/fast_feet.png" id="4"]
 
 [sub_resource type="Resource" id="s0"]
 script = ExtResource("3")
@@ -36,18 +37,14 @@ force = 1.2
 every = 1.0
 size = 1.0
 
-[sub_resource type="Resource" id="s4"]
-script = ExtResource("3")
-line = "더 빨리 달린다"
-count = 1
-force = 1.25
-every = 1.0
-size = 1.0
-
 [resource]
 script = ExtResource("1")
 id = &"fast_feet"
 kind = 5
+stat = 4
 title = "날랜 발"
 picture = ExtResource("2")
-steps = Array[ExtResource("3")]([SubResource("s0"), SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4")])
+pictures = Dictionary[StringName, Texture2D]({
+&"shaman": ExtResource("4")
+})
+steps = Array[ExtResource("3")]([SubResource("s0"), SubResource("s1"), SubResource("s2"), SubResource("s3")])

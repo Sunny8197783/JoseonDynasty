@@ -3,11 +3,11 @@ extends Node
 ## "-- edges" 맵 네 끝까지 달리기, "-- crowd" 귀신 200마리로 속도 재기,
 ## "-- death" 가만히 맞아 쓰러지고 다시 시작하기("corner"를 더하면 맵 구석에서),
 ## "-- grow" 넋불을 줍고 카드를 고르며 자라기, "-- full" 모든 강화를 익히고 200마리와 싸우기,
-## "-- night" 새벽까지 한 판 통째로("seed=3"으로 다른 판, "idle"이면 가만히 서 있기), "-- dawn" 새벽 직전부터 끝까지,
+## "-- night" 새벽까지 한 판 통째로("seed=3"으로 다른 판, "idle"이면 가만히 서 있기, "endless"면 쓰러지지 않기), "-- dawn" 새벽 직전부터 끝까지,
 ## "-- swarm" 첫 귀신 떼 직전부터, "-- late" 강화를 익히고 깊은 밤부터, "-- crowd mortal" 귀신 200마리에게 정말로 닿아 쓰러지기,
 ## "-- arms" 천벌·신칼·장승·호랑이만 익히고 싸우기("arms=tiger"면 그 하나만), 어느 시험에나 "job=shaman"을 더하면 무당으로,
 ## "wise"를 더하면 카드를 아무거나 고르지 않고 익히던 공격을 이어서 고른다.
-## "-- guests" 새 귀신들과 방울·부채, "-- boss" 강화를 익히고 두억시니와 싸우기.
+## "-- guests" 새 귀신들과 방울·부채, "-- boss" 강화를 익히고 두억시니와 싸우기, "-- fox"와 "-- saja" 그때쯤 익혔을 카드로 구미호, 저승사자와 싸우기.
 
 const STEPS := [
 	[2.3, []], [1.5, [&"right"]], [2.2, [&"left"]], [1.0, [&"right", &"up"]], [1.0, [&"back"]], [0.3, []],
@@ -22,8 +22,9 @@ const GROW_SECONDS := 45.0
 const SWARM_SECONDS := 32.0
 const LATE_SECONDS := 40.0
 const GUESTS_SECONDS := 24.0
-const BOSS_SECONDS := 50.0
+const BOSS_SECONDS := 200.0
 const ARMS_SECONDS := 20.0
+const MID_SECONDS := 45.0
 ## 한 판을 통째로 할 때는 사람처럼 늦게 알아채고(초) 조금 어긋나게(라디안) 달린다.
 const REACTION := 0.3
 const SLIP := 0.6
@@ -61,13 +62,11 @@ func _ready() -> void:
 		_seconds = GROW_SECONDS
 	elif asked.has("swarm"):
 		_seconds = SWARM_SECONDS
-		run.night.skip_to(52.0)
+		run.night.skip_to(74.0)
 	elif asked.has("late"):
 		_seconds = LATE_SECONDS
-		run.night.skip_to(205.0)
-		seed(5)
-		for i in 14:
-			run.growth.learn(run.growth.offer(1)[0])
+		run.night.skip_to(340.0)
+		DemoPilot.study(run, player, 22, asked)
 	elif asked.has("guests"):
 		_seconds = GUESTS_SECONDS
 		seed(4)
@@ -77,10 +76,14 @@ func _ready() -> void:
 		_call_guests.call_deferred()
 	elif asked.has("boss"):
 		_seconds = BOSS_SECONDS
-		run.night.skip_to(226.0)
-		seed(5)
-		for i in 17:
-			run.growth.learn(run.growth.offer(1)[0])
+		run.night.skip_to(run.night.plan.last_at - 4.0)
+		DemoPilot.study(run, player, 32, asked)
+		DemoPilot.tell_hits(run, player)
+	elif asked.has("fox") or asked.has("saja"):
+		_seconds = MID_SECONDS
+		DemoPilot.before_boss(run, player, &"gumiho" if asked.has("fox") else &"saja", 9 if asked.has("fox") else 19, asked)
+	if not asked.is_empty() and not asked.has("menu") and not asked.has("new"):
+		DemoPilot.unlock(asked, (get_parent() as Main).trainings)
 	DemoPilot.dress(player, (get_parent() as Main).jobs, asked)
 	var arms := DemoPilot.arm(run.growth, asked)
 	if arms:
@@ -88,34 +91,35 @@ func _ready() -> void:
 	if asked.has("dawn") and _rounds == 1:      # 새벽을 보고 다시 시작한 판
 		_check_new_round()
 		return
-	_night = asked.has("night") or asked.has("dawn") or asked.has("late") or asked.has("boss") or asked.has("guests")
+	_night = asked.has("night") or asked.has("dawn") or asked.has("late") or asked.has("boss") or asked.has("guests") or asked.has("fox") or asked.has("saja")
 	_idle = asked.has("idle")
 	set_physics_process(arms or asked.has("fight") or asked.has("grow") or asked.has("swarm") or _night or _crowd)
 	if _night:
-		if not (asked.has("late") or asked.has("boss") or asked.has("guests")):
+		if _seconds == FIGHT_SECONDS:
 			_seconds = INF
 		seed(3)
 		for word in asked:
 			if word.begins_with("seed="):
 				seed(int(word))
 		if asked.has("dawn"):
-			run.night.skip_to(run.night.plan.length - 9.0)
+			run.night.skip_to(run.night.plan.last_at - 6.0)
+			ghosts.boss_came.connect(func(boss: Ghost) -> void: boss._health = 40.0)
 			player.health.endless = true
 			for i in 60:
 				ghosts.call_one.call_deferred()
 		_wait_for_end()
-	run.get_node(^"Cards").chosen.connect(func(upgrade: Upgrade) -> void: print("고름: %s" % upgrade.title))
+	for cards: Cards in [run.pauses.cards, run.pauses.scrolls]:
+		cards.chosen.connect(func(upgrade: Upgrade) -> void: print("고름: %s" % upgrade.title))
 	run.growth.leveled.connect(func(level: int) -> void: print("레벨 %d: %.1f초, 처치 %d" % [level, run.night.seconds, ghosts.felled]))
 	set_process(_crowd)
 	if asked.has("full"):
 		for upgrade in run.growth.choices:
-			for i in upgrade.steps.size():
+			while upgrade.after(run.growth.taken.get(upgrade, 0)):
 				run.growth.learn(upgrade)
 	if asked.has("fight") or asked.has("grow") or asked.has("swarm") or _crowd:
 		seed(3)
-	player.health.endless = (_crowd and not asked.has("mortal")) or asked.has("edges") or asked.has("dawn") or asked.has("boss") or asked.has("guests")
-	ghosts.boss_came.connect(func(_boss: Ghost) -> void: print("보스 나타남 %.1f초, 레벨 %d" % [run.night.seconds, run.growth.level]))
-	ghosts.boss_fell.connect(func(_at: Vector2) -> void: print("보스 쓰러짐 %.1f초" % run.night.seconds))
+	player.health.endless = ((_crowd or asked.has("boss")) and not asked.has("mortal")) or ["edges", "dawn", "guests", "fox", "saja", "endless"].any(func(word: String) -> bool: return asked.has(word))
+	DemoPilot.tell_boss(run)
 	player.health.lost.connect(func(left: int) -> void: print("맞음 %.1f초, 남은 목숨 %d, 곁에 %s" % [run.night.seconds, left, DemoPilot.blame(player, ghosts)]))
 	if asked.has("corner"):
 		player.position = player.arena.size
@@ -240,10 +244,10 @@ func _choose(delta: float) -> void:
 		_until_choice = 0.7
 	elif _until_choice <= 0.0:
 		_until_choice = 9.0
-		if run.growth.level % 2 == 1 and DisplayServer.get_name() != "headless":      # 창이 없으면 마우스 자리가 맞지 않는다
-			_click(run.get_node(^"Cards/One").get_global_rect().get_center())
+		var cards: Cards = run.pauses.scrolls if run.pauses.scrolls.waiting() else run.pauses.cards
+		if run.growth.level % 2 == 1 and DisplayServer.get_name() != "headless" and not DemoPilot.way:      # 창이 없으면 마우스 자리가 맞지 않는다
+			_click((cards.get_node(^"One") as Control).get_global_rect().get_center())
 			return
-		var cards: Cards = run.get_node(^"Cards")
 		var steps := randi_range(1, 3)
 		if OS.get_cmdline_user_args().has("wise"):
 			steps = DemoPilot.favor(cards._offer, run.growth, player) + 1

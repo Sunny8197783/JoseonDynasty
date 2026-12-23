@@ -146,8 +146,8 @@ func _process(delta: float) -> void:
 	_picture.position.y = bob + float(LEG_POSES.get(pose, 0.0))
 	_picture.rotation = sway if walks else 0.0
 	_hold_sword(delta)
-	# 뒤집히는 순간 몸이 사라지지 않게 가장 얇을 때도 폭을 남긴다.
-	var side := signf(_turn if not is_zero_approx(_turn) else _facing) * maxf(absf(_turn), 0.35)
+	# 뒤집히는 순간에도 사람으로 보이게 가장 얇을 때도 폭을 남긴다.
+	var side := signf(_turn if not is_zero_approx(_turn) else _facing) * maxf(absf(_turn), 0.62)
 	_lean.scale = Vector2(side * _spring.x * (1.0 - breath * 0.5), _spring.y * (1.0 + breath))
 	_lean.rotation = _tilt * _facing + (0.0 if walks else sway * _facing)
 

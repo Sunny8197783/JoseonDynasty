@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="WeaponPath" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://awaken/weapon_path.gd" id="1"]
+[ext_resource type="Script" path="res://awaken/awakening.gd" id="2"]
+[ext_resource type="Resource" path="res://awaken/ways/place.tres" id="w0"]
+[ext_resource type="Resource" path="res://awaken/ways/couple.tres" id="w1"]
+
+[resource]
+script = ExtResource("1")
+weapon = &"totem"
+title = "장승"
+icon = &"totem"
+job = &""
+how = 0
+many = 3
+need = 5
+ways = Array[ExtResource("2")]([ExtResource("w0"), ExtResource("w1")])

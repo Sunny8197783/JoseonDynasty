@@ -7,4 +7,4 @@
 script = ExtResource("1")
 title = "설정"
 screen = ExtResource("2")
-after_first_night = true
+after_first_night = false

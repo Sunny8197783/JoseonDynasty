@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="Awakening" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://awaken/awakening.gd" id="1"]
+[ext_resource type="Texture2D" path="res://awaken/pages/place.png" id="2"]
+[ext_resource type="Script" path="res://awaken/arts/art_place.gd" id="3"]
+
+[resource]
+script = ExtResource("1")
+id = &"place"
+title = "뿌리내린 장승"
+line = "장승의 뿌리가 뻗어\n귀신을 움켜쥔다"
+good = 0
+page = ExtResource("2")
+art = ExtResource("3")

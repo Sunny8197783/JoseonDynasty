@@ -55,6 +55,13 @@ func fade_away() -> void:
 	create_tween().tween_property(self, "modulate:a", 0.0, 1.2)
 
 
+## 남은 넋불을 모두 부른다(마지막 보스를 만나기 전). 멀리 있는 것일수록 빨리 온다.
+func call_all() -> void:
+	for i in _spots.size():
+		if _speeds[i] == INF:
+			_speeds[i] = RECOIL + _spots[i].distance_to(player.global_position) * 0.8
+
+
 ## 가장 가까운 넋불의 자리. 없으면 from 그대로
 func nearest(from: Vector2) -> Vector2:
 	var best := from
@@ -72,7 +79,7 @@ func _physics_process(delta: float) -> void:
 		_ages[i] += delta
 		var far := _spots[i].distance_to(heart)
 		if _speeds[i] == INF:
-			if far < PULL and _ages[i] > APPEAR and not player.fallen():
+			if far < PULL * player.arsenal.stats.of(Stats.Kind.PULL) and _ages[i] > APPEAR and not player.fallen():
 				_speeds[i] = RECOIL
 			continue
 		_speeds[i] += HASTE * delta

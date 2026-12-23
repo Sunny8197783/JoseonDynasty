@@ -4,6 +4,8 @@ extends CharacterBody2D
 
 ## 베는 순간
 signal slashed
+## 기본 공격이 나간 순간(검이든 방울이든). aim은 겨눈 쪽
+signal swung(aim: Vector2)
 ## 귀신에게 맞은 순간. push는 밀려나는 방향
 signal hurt(push: Vector2)
 
@@ -27,8 +29,8 @@ const KNOCKBACK := 380.0
 ## 귀신에게 닿는 몸 반지름과, 맞은 뒤 다시 맞지 않는 시간
 const RADIUS := 13.0
 const SAFE_SECONDS := 1.1
-## 밀려날 때 발 끌린 자국을 남기는 간격(픽셀)
-const SKID_EVERY := 11.0
+## 공격이 아주 잦아지면 베는 몸짓도 그 간격의 이만큼으로 줄어든다. 줄지 않으면 빠른 손을 더 익혀도 그대로다.
+const SLASH_PART := 0.86
 const SHADOW := preload("res://player/shadow.png")
 
 ## 돌아다닐 맵
@@ -45,10 +47,9 @@ var _clock := 0.0
 var _throw_asked := 0.0
 var _aim := Vector2.LEFT
 var _until_slash := 1.0
-var _haste := 1.0
 var _struck := false
 var _clicked := false
-var _skid_from := Vector2.ZERO
+var _slash_seconds := SLASH_SECONDS
 var _safe := 0.0
 
 @onready var health: Health = $Health
@@ -96,7 +97,7 @@ func _physics_process(delta: float) -> void:
 				_state = State.FREE
 		State.HURT:
 			velocity = velocity.move_toward(Vector2.ZERO, STOP * 0.75 * delta)
-			_skid()
+			ink.drag(global_position)
 			arsenal.spin(delta)
 			if _clock > HURT_SECONDS:
 				_state = State.FREE
@@ -108,7 +109,7 @@ func _physics_process(delta: float) -> void:
 	position = position.clamp(ground.position, ground.end)
 	_body.speed = get_real_velocity().length()
 	# 맞은 뒤 잠깐은 먹이 옅어졌다 짙어졌다 한다.
-	_body.modulate.a = 1.0 if _safe <= 0.0 or _state in [State.HURT, State.DOWN] else 0.82 + 0.18 * cos(_safe * 28.0)
+	_body.modulate.a = 1.0 if _safe <= 0.0 or _state in [State.HURT, State.DOWN] else 0.87 + 0.13 * cos(_safe * 28.0)
 	_choose_pose()
 
 
@@ -117,6 +118,7 @@ func _process(delta: float) -> void:
 	for ribbon in _ribbons:
 		ribbon.wind = -moving * 3.2 + Vector2(30.0 if not _body.faces_right() else -30.0, -moving.length() * 0.9)
 		ribbon.ground = global_position.y + 2.0
+		ribbon.still = moving.length() < 40.0
 		ribbon.follow(_body.knot(), delta)
 
 
@@ -133,7 +135,7 @@ func _can_throw() -> bool:
 
 
 func _run(direction: Vector2, delta: float) -> void:
-	velocity = velocity.move_toward(direction * RUN_SPEED * _haste, (START if direction else STOP) * delta)
+	velocity = velocity.move_toward(direction * RUN_SPEED * arsenal.stats.of(Stats.Kind.FEET), (START if direction else STOP) * delta)
 	if direction:
 		_aim = direction.normalized()
 	# 베는 짧은 순간에는 달리는 쪽이 아니라 벨 귀신을 본다.
@@ -144,9 +146,10 @@ func _run(direction: Vector2, delta: float) -> void:
 ## 발도. 움찔한 다음 순간 이미 베었고, 몸은 벌써 검집을 쥐고 있다. 베인 자국과 검기만 남는다.
 func _auto_slash(delta: float) -> void:
 	_until_slash -= delta
-	if _state == State.FREE and _until_slash <= 0.0:
+	if _state == State.FREE and _until_slash <= 0.0 and not arsenal.resting:
 		_enter(State.SLASH)
 		_until_slash = arsenal.slash_every()
+		_slash_seconds = minf(SLASH_SECONDS, _until_slash * SLASH_PART)
 		_struck = false
 		_clicked = false
 		_find_target()
@@ -157,18 +160,20 @@ func _auto_slash(delta: float) -> void:
 		_struck = true
 		_find_target()
 		_body.squash(Vector2(1.14, 0.94), -0.10)
+		arsenal.swing += 1
+		swung.emit(_aim)
 		if job.weapon == Job.Weapon.HEAVEN:
 			arsenal.call_heaven()
 			return
 		slashed.emit()
 		_flash.cut()
 		arsenal.slash(_aim, maxf(velocity.dot(_aim), 0.0))
-	elif not _clicked and _clock >= CLICK_AT:
+	elif not _clicked and _clock >= minf(CLICK_AT, _slash_seconds - 0.05):
 		_clicked = true
 		_body.squash(Vector2(0.97, 1.03))
 		if job.weapon == Job.Weapon.SWORD:
 			_flash.click()
-	elif _clock > SLASH_SECONDS:
+	elif _clock > _slash_seconds:
 		_state = State.FREE
 
 
@@ -188,7 +193,7 @@ func _throw() -> void:
 	_throw_asked = 0.0
 	_enter(State.THROW)
 	_body.squash(Vector2(1.10, 0.94), -0.13)
-	arsenal.throw_by_hand(global_position + Vector2(-_back() * 48.0, -60.0), Vector2(-_back(), 0.0))
+	arsenal.throw_by_hand(global_position + Vector2(-back() * 48.0, -60.0), Vector2(-back(), 0.0))
 
 
 func _fall(delta: float) -> void:
@@ -207,8 +212,9 @@ func _fall(delta: float) -> void:
 ## 레벨업 때 고른 강화를 익힌다.
 func learn(upgrade: Upgrade, step: GrowthStep) -> void:
 	match upgrade.kind:
-		Upgrade.Kind.FAST_FEET:
-			_haste = step.force
+		Upgrade.Kind.STAT:
+			arsenal.stats.put(upgrade.stat, step.force)
+			health.reach(roundi(arsenal.stats.of(Stats.Kind.VIGOR)))
 		Upgrade.Kind.MEND:
 			health.mend()
 		_:
@@ -235,7 +241,7 @@ func fallen() -> bool:
 func touched(from: Vector2) -> void:
 	if _safe > 0.0 or _state == State.DOWN:
 		return
-	var push := from.direction_to(global_position) if from != global_position else Vector2(_back(), 0.0)
+	var push := from.direction_to(global_position) if from != global_position else Vector2(back(), 0.0)
 	if absf(push.x) > 0.1:
 		_body.face(push.x < 0.0)
 	_take_hit(push)
@@ -245,20 +251,12 @@ func touched(from: Vector2) -> void:
 func _take_hit(push: Vector2) -> void:
 	health.lose()
 	_enter(State.HURT if health.left > 0 else State.DOWN)
-	_safe = SAFE_SECONDS
+	_safe = SAFE_SECONDS * arsenal.stats.of(Stats.Kind.GUARD)
 	velocity = push * KNOCKBACK
-	_skid_from = global_position
+	ink.drag_from(global_position)
 	_body.squash(Vector2(0.9, 1.08), 0.22)
 	ink.spray(global_position + Vector2(0, -38), push, 1.0 if health.left > 0 else 1.7)
 	hurt.emit(push)
-
-
-## 밀려나는 동안 두 발이 바닥에 끌린 자국
-func _skid() -> void:
-	if global_position.distance_to(_skid_from) < SKID_EVERY:
-		return
-	ink.skid(global_position, global_position - _skid_from)
-	_skid_from = global_position
 
 
 ## 발이 닿은 자리에 자국을 찍는다. 다리는 옆모습이라 앞뒤 거리는 가로로 움직이는 만큼만 준다.
@@ -296,5 +294,5 @@ func _enter(state: State) -> void:
 
 
 ## 등 쪽 방향(+1 = 오른쪽)
-func _back() -> float:
+func back() -> float:
 	return -1.0 if _body.faces_right() else 1.0

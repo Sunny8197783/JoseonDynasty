@@ -6,6 +6,7 @@
 
 [resource]
 script = ExtResource("1")
+id = &"dalgyal_big"
 title = "큰 달걀귀신"
 health = 130.0
 speed = 118.0

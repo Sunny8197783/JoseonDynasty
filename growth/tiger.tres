@@ -59,3 +59,4 @@ kind = 12
 title = "호랑이"
 picture = ExtResource("2")
 steps = Array[ExtResource("3")]([SubResource("s0"), SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4"), SubResource("s5")])
+price = 150

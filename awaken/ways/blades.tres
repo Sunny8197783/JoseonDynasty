@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="Awakening" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://awaken/awakening.gd" id="1"]
+[ext_resource type="Texture2D" path="res://awaken/pages/blades.png" id="2"]
+[ext_resource type="Script" path="res://awaken/arts/art_blades.gd" id="3"]
+
+[resource]
+script = ExtResource("1")
+id = &"blades"
+title = "칼춤"
+line = "신칼이 넓게 퍼졌다가\n다시 모이며 벤다"
+good = 0
+page = ExtResource("2")
+art = ExtResource("3")

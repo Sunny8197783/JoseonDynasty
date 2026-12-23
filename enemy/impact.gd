@@ -23,6 +23,8 @@ const QUAKE_KICK := 22.0
 const SETTLE := 15.0
 const RATTLE := 62.0
 const SOUND_GAP := 0.045
+## 한꺼번에 여럿이 쓰러져도 이 사이에 두 번까지만 소리를 낸다.
+const KILL_SOUNDS := 2
 
 @export var player: Player
 @export var ghosts: GhostPack
@@ -35,6 +37,7 @@ var _since_kick := 1.0
 var _since_sound := 1.0
 var _voices: Array[AudioStreamPlayer] = []
 var _next := 0
+var _kills := 0
 
 
 func _ready() -> void:
@@ -61,7 +64,7 @@ func _exit_tree() -> void:
 
 
 func _process(delta: float) -> void:
-	var real := delta / Engine.time_scale      # 멈춘 동안에도 흐르는 진짜 시간
+	var real := delta / maxf(Engine.time_scale, 0.001)      # 멈춘 동안에도 흐르는 진짜 시간
 	_since_kick += real
 	_since_sound += real
 	_rest -= real
@@ -70,7 +73,7 @@ func _process(delta: float) -> void:
 		if _stop <= 0.0:
 			Engine.time_scale = 1.0
 	var push := (_kick * exp(-_since_kick * SETTLE) * cos(_since_kick * RATTLE)).round()
-	camera.offset = -push if Settings.shake else Vector2.ZERO
+	camera.offset = -push / camera.zoom.x if Settings.shake else Vector2.ZERO
 
 
 func _on_slashed() -> void:
@@ -86,7 +89,10 @@ func _on_struck(aim: Vector2, dead: bool) -> void:
 		_stop = KILL_STOP if dead else HIT_STOP
 		_rest = REST
 		Engine.time_scale = FROZEN
-	if dead or _since_sound > SOUND_GAP:
+	if _since_sound > SOUND_GAP:
+		_kills = 0
+	if _since_sound > SOUND_GAP or dead and _kills < KILL_SOUNDS:
+		_kills += int(dead)
 		_since_sound = 0.0
 		_play(KILLS if dead else HITS, -6.0 if dead else -8.0)
 
@@ -126,7 +132,7 @@ func _on_quaked(strength: float) -> void:
 		_play(SWINGS, -4.0, 0.5)
 
 
-func _on_boss_fell(_at: Vector2) -> void:
+func _on_boss_fell(_kind: GhostData, _at: Vector2) -> void:
 	_kick = Vector2(0.0, QUAKE_KICK)
 	_since_kick = 0.0
 	_stop = FALL_STOP

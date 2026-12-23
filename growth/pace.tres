@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="Upgrade" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://growth/upgrade.gd" id="1"]
+[ext_resource type="Script" path="res://growth/growth_step.gd" id="3"]
+[ext_resource type="Texture2D" path="res://growth/pace.png" id="2"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("3")
+line = "모든 공격이 잦아진다"
+count = 1
+force = 1.08
+every = 1.0
+size = 1.0
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("3")
+line = "모든 공격이 잦아진다"
+count = 1
+force = 1.16
+every = 1.0
+size = 1.0
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("3")
+line = "모든 공격이 잦아진다"
+count = 1
+force = 1.24
+every = 1.0
+size = 1.0
+
+[sub_resource type="Resource" id="s3"]
+script = ExtResource("3")
+line = "모든 공격이 잦아진다"
+count = 1
+force = 1.32
+every = 1.0
+size = 1.0
+
+[resource]
+script = ExtResource("1")
+id = &"pace"
+kind = 5
+stat = 1
+title = "빠른 손"
+picture = ExtResource("2")
+steps = Array[ExtResource("3")]([SubResource("s0"), SubResource("s1"), SubResource("s2"), SubResource("s3")])

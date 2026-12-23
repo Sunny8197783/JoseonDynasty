@@ -20,6 +20,8 @@ const SPURT := Vector2i(20, 23)
 const ARC := 104.0
 const ARC_SPAN := 1.15
 const ARC_FRONT := 16.0
+## 밀려날 때 발 끌린 자국을 남기는 간격(픽셀)
+const SKID_EVERY := 11.0
 
 var _spots := PackedVector2Array()
 var _starts := PackedVector2Array()
@@ -29,6 +31,7 @@ var _lives := PackedFloat32Array()
 var _shades := PackedFloat32Array()
 var _kinds := PackedInt32Array()
 var _next := 0
+var _dragged_from := Vector2.ZERO
 
 
 func _ready() -> void:
@@ -87,6 +90,19 @@ func spray(at: Vector2, push: Vector2, amount := 1.0) -> void:
 	for i in 3:                                    # 맞은 쪽으로 되튄 잔 방울
 		var way := -push.rotated(randfn(0.0, 0.5))
 		_mark(SMALL_DROP, at, at + way * randf_range(24.0, 46.0), way.angle(), Vector2.ONE * randf_range(0.16, 0.28), 1.2)
+
+
+## 여기서부터 발이 끌리기 시작한다.
+func drag_from(feet: Vector2) -> void:
+	_dragged_from = feet
+
+
+## 밀려나는 동안 부르면 일정한 간격으로 끌린 자국을 남긴다.
+func drag(feet: Vector2) -> void:
+	if feet.distance_to(_dragged_from) < SKID_EVERY:
+		return
+	skid(feet, feet - _dragged_from)
+	_dragged_from = feet
 
 
 ## 밀려나며 두 발이 끌린 붓 자국

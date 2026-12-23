@@ -1,4 +1,4 @@
-[gd_scene load_steps=21 format=3]
+[gd_scene load_steps=30 format=3]
 
 [ext_resource type="Script" path="res://menu/main_menu.gd" id="1"]
 [ext_resource type="Shader" path="res://menu/split.gdshader" id="2"]
@@ -7,7 +7,6 @@
 [ext_resource type="Resource" path="res://menu/entries/start.tres" id="5"]
 [ext_resource type="Resource" path="res://menu/entries/settings.tres" id="6"]
 [ext_resource type="Resource" path="res://menu/entries/quit.tres" id="7"]
-[ext_resource type="Resource" path="res://menu/entries/jobs.tres" id="17"]
 [ext_resource type="FontFile" path="res://ui/font/NanumBrushScript-Regular.ttf" id="8"]
 [ext_resource type="Script" path="res://menu/corner_row.gd" id="9"]
 [ext_resource type="Script" path="res://menu/cut_line.gd" id="10"]
@@ -18,8 +17,18 @@
 [ext_resource type="AudioStream" path="res://enemy/sound/swing_1.wav" id="15"]
 [ext_resource type="AudioStream" path="res://enemy/sound/kill_1.wav" id="16"]
 
-[ext_resource type="Script" path="res://menu/stage_sign.gd" id="18"]
-[ext_resource type="Texture2D" path="res://ui/scroll.png" id="19"]
+[ext_resource type="Script" path="res://menu/pager.gd" id="21"]
+[ext_resource type="Script" path="res://menu/purse_mark.gd" id="22"]
+[ext_resource type="Script" path="res://menu/page_entry.gd" id="23"]
+[ext_resource type="Resource" path="res://menu/pages/training.tres" id="24"]
+[ext_resource type="Resource" path="res://menu/pages/weapon.tres" id="25"]
+[ext_resource type="Resource" path="res://menu/pages/stage.tres" id="26"]
+[ext_resource type="Resource" path="res://menu/pages/job.tres" id="27"]
+[ext_resource type="Resource" path="res://menu/pages/codex.tres" id="28"]
+[ext_resource type="Script" path="res://menu/hero_name.gd" id="29"]
+[ext_resource type="AudioStream" path="res://growth/sound/pick.wav" id="30"]
+[ext_resource type="AudioStream" path="res://growth/sound/open.wav" id="31"]
+[ext_resource type="AudioStream" path="res://growth/sound/take.wav" id="32"]
 
 [sub_resource type="ShaderMaterial" id="split"]
 shader = ExtResource("2")
@@ -27,7 +36,6 @@ shader = ExtResource("2")
 [node name="Menu" type="CanvasLayer"]
 layer = 4
 script = ExtResource("1")
-start = ExtResource("5")
 
 [node name="Shadow" type="Sprite2D" parent="."]
 position = Vector2(790, 300)
@@ -79,105 +87,83 @@ theme_override_font_sizes/font_size = 200
 text = "수묵
 무당"
 
-[node name="Sign" type="Control" parent="Page/Board"]
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -300.0
-offset_top = 14.0
-offset_right = -50.0
-offset_bottom = 324.0
-script = ExtResource("18")
-
-[node name="Sheet" type="NinePatchRect" parent="Page/Board/Sign"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 2.0
-anchor_bottom = 2.0
-scale = Vector2(0.5, 0.5)
-mouse_filter = 2
-texture = ExtResource("19")
-patch_margin_left = 72
-patch_margin_top = 112
-patch_margin_right = 72
-patch_margin_bottom = 112
-
-[node name="Word" type="Label" parent="Page/Board/Sign"]
-layout_mode = 0
-offset_left = 10.0
-offset_top = 50.0
-offset_right = 240.0
-offset_bottom = 88.0
-theme_override_colors/font_color = Color(0.11, 0.098, 0.115, 1)
-theme_override_colors/font_outline_color = Color(0.11, 0.098, 0.115, 1)
-theme_override_fonts/font = ExtResource("8")
-theme_override_font_sizes/font_size = 34
-text = "스테이지"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="Number" type="Label" parent="Page/Board/Sign"]
-layout_mode = 0
-offset_left = 10.0
-offset_top = 80.0
-offset_right = 240.0
-offset_bottom = 176.0
-theme_override_colors/font_color = Color(0.11, 0.098, 0.115, 1)
-theme_override_colors/font_outline_color = Color(0.11, 0.098, 0.115, 1)
-theme_override_constants/outline_size = 3
-theme_override_fonts/font = ExtResource("8")
-theme_override_font_sizes/font_size = 104
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="Title" type="Label" parent="Page/Board/Sign"]
-layout_mode = 0
-offset_left = 10.0
-offset_top = 168.0
-offset_right = 240.0
-offset_bottom = 216.0
-theme_override_colors/font_color = Color(0.11, 0.098, 0.115, 1)
-theme_override_colors/font_outline_color = Color(0.11, 0.098, 0.115, 1)
-theme_override_fonts/font = ExtResource("8")
-theme_override_font_sizes/font_size = 48
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="Record" type="Label" parent="Page/Board/Sign"]
-layout_mode = 0
-offset_left = 10.0
-offset_top = 214.0
-offset_right = 240.0
-offset_bottom = 250.0
-theme_override_colors/font_color = Color(0.11, 0.098, 0.115, 1)
-theme_override_colors/font_outline_color = Color(0.11, 0.098, 0.115, 1)
-theme_override_fonts/font = ExtResource("8")
-theme_override_font_sizes/font_size = 30
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="Settings" type="Control" parent="Page/Board"]
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 1.0
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = -164.0
-offset_top = -64.0
-offset_right = -34.0
-offset_bottom = -20.0
-script = ExtResource("9")
-words = "설정   Esc"
-
 [node name="Panel" parent="Page/Board" instance=ExtResource("3")]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-entries = Array[ExtResource("4")]([ExtResource("5"), ExtResource("17"), ExtResource("6"), ExtResource("7")])
+entries = Array[ExtResource("4")]([ExtResource("5"), ExtResource("6"), ExtResource("7")])
 on_escape = ExtResource("6")
+
+[node name="Hero" type="Control" parent="Page/Board"]
+layout_mode = 0
+offset_right = 320.0
+offset_bottom = 260.0
+mouse_filter = 2
+script = ExtResource("29")
+
+[node name="Pager" type="Control" parent="Page/Board"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("21")
+entries = Array[ExtResource("23")]([ExtResource("24"), ExtResource("25"), ExtResource("26"), ExtResource("27"), ExtResource("28")])
+
+[node name="Purse" type="Control" parent="Page/Board/Pager"]
+layout_mode = 0
+offset_right = 420.0
+offset_bottom = 60.0
+mouse_filter = 2
+script = ExtResource("22")
+
+[node name="Back" type="Control" parent="Page/Board/Pager"]
+layout_mode = 0
+offset_left = 28.0
+offset_top = 8.0
+offset_right = 208.0
+offset_bottom = 54.0
+script = ExtResource("9")
+words = "제목으로   Esc"
+
+[node name="Settings" type="Control" parent="Page/Board/Pager"]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -96.0
+offset_top = 8.0
+offset_right = -28.0
+offset_bottom = 54.0
+script = ExtResource("9")
+words = "설정"
+
+[node name="Tick" type="AudioStreamPlayer" parent="Page/Board/Pager"]
+stream = ExtResource("30")
+volume_db = -20.0
+
+[node name="Slide" type="AudioStreamPlayer" parent="Page/Board/Pager"]
+stream = ExtResource("31")
+volume_db = -14.0
+
+[node name="Pay" type="AudioStreamPlayer" parent="Page/Board/Pager"]
+stream = ExtResource("32")
+volume_db = -8.0
+
+[node name="Mist" type="ColorRect" parent="Page/Board"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.945, 0.918, 0.86, 0.66)
+
+[node name="Settings" parent="Page/Board" instance=ExtResource("3")]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
 
 [node name="Line" type="Node2D" parent="."]
 visible = false

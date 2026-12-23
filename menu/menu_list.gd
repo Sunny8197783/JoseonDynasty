@@ -13,6 +13,9 @@ const LETTER := 46.0
 ## 줄이 하나뿐이면 이만큼 크게 보인다.
 const ALONE := 1.4
 
+## 먹이 덮인 어두운 바탕 위에 놓을 때 켠다. fill()보다 먼저 정한다.
+@export var on_dark := false
+
 ## 꺼 두면 키를 받지 않는다. 마우스는 받는다.
 var awake := true
 ## 탭이 펼쳐진 동안. 지금 탭에는 밑줄만 남기고, 붉은색은 족자 안의 고른 줄에 넘긴다.
@@ -20,7 +23,7 @@ var quiet := false:
 	set(yes):
 		quiet = yes
 		for row in rows:
-			row.hot = row.ink if quiet else MenuRow.RED
+			row.hot = row.ink if quiet else (ResultBoard.RED_ON_DARK if on_dark else MenuRow.RED)
 			row.queue_redraw()
 var at := 0
 var rows: Array[MenuRow] = []
@@ -36,6 +39,10 @@ func fill(titles: PackedStringArray) -> void:
 	for title in titles:
 		var row := MenuRow.new()
 		row.text = title
+		if on_dark:
+			row.ink = MenuRow.PAPER
+			row.rim = Color.TRANSPARENT
+			row.red_line = true
 		row.pointed.connect(point.bind(rows.size()))
 		row.pressed.connect(_pick.bind(rows.size()))
 		row.marked.connect(_mark.bind(rows.size()))

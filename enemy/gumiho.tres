@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="GhostData" load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://enemy/ghost_data.gd" id="1"]
+[ext_resource type="Script" path="res://enemy/fox_habit.gd" id="8"]
+[ext_resource type="Texture2D" path="res://enemy/gumiho_drift.png" id="p0"]
+[ext_resource type="Texture2D" path="res://enemy/gumiho_walk1.png" id="p1"]
+[ext_resource type="Texture2D" path="res://enemy/gumiho_walk2.png" id="p2"]
+[ext_resource type="Texture2D" path="res://enemy/gumiho_walk3.png" id="p3"]
+[ext_resource type="Texture2D" path="res://enemy/gumiho_crouch.png" id="p4"]
+[ext_resource type="Texture2D" path="res://enemy/gumiho_howl.png" id="p5"]
+[ext_resource type="Texture2D" path="res://enemy/gumiho_reel.png" id="p6"]
+
+[sub_resource type="Resource" id="habit"]
+script = ExtResource("8")
+every = 1.05
+reach = 430.0
+windup = 0.9
+
+[resource]
+script = ExtResource("1")
+id = &"gumiho"
+title = "구미호"
+hint = "꼬리 아홉으로 찌른다"
+health = 260.0
+endure = 15.0
+speed = 150.0
+experience = 24.0
+weight = 20.0
+radius = 34.0
+picture_scale = 0.42
+foot = Vector2(250, 468)
+floats = false
+rank = 1
+stay = 90.0
+stride = 26.0
+habit = SubResource("habit")
+walk = Array[Texture2D]([ExtResource("p1"), ExtResource("p2"), ExtResource("p3"), ExtResource("p2")])
+acts = Dictionary[StringName, Array]({
+&"crouch": [ExtResource("p4")],
+&"howl": [ExtResource("p5")]
+})
+drift = ExtResource("p0")
+reel = ExtResource("p6")

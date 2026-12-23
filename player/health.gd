@@ -6,6 +6,8 @@ extends Node
 signal lost(left: int)
 ## 하나 되찾았다.
 signal mended(left: int)
+## 목숨 칸이 늘었다. 늘어난 칸은 채워진 채로 온다.
+signal grew(most: int, left: int)
 ## 다 떨어졌다.
 signal emptied
 
@@ -14,6 +16,7 @@ signal emptied
 @export var endless := false
 
 @onready var left := most
+@onready var _first := most
 
 
 func mend() -> void:
@@ -21,6 +24,23 @@ func mend() -> void:
 		return
 	left += 1
 	mended.emit(left)
+
+
+## 처음부터 extra칸 더 가지고 시작한다(수련).
+func start_with(extra: int) -> void:
+	_first += extra
+	most += extra
+	left += extra
+
+
+## 처음보다 extra칸 더 많아지게 한다.
+func reach(extra: int) -> void:
+	var more := _first + extra - most
+	if left <= 0 or more <= 0:
+		return
+	most += more
+	left += more
+	grew.emit(most, left)
 
 
 func lose() -> void:

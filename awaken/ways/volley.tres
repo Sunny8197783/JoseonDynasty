@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="Awakening" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://awaken/awakening.gd" id="1"]
+[ext_resource type="Texture2D" path="res://awaken/pages/volley.png" id="2"]
+[ext_resource type="Script" path="res://awaken/arts/art_volley.gd" id="3"]
+[ext_resource type="Texture2D" path="res://awaken/pages/shaman/volley.png" id="shaman"]
+
+[resource]
+script = ExtResource("1")
+id = &"volley"
+title = "벼락 몰아치기"
+line = "벼락이 한 자리에\n다섯 번 거듭 내리꽂힌다"
+good = 1
+page = ExtResource("2")
+pages = Dictionary[StringName, Texture2D]({
+&"shaman": ExtResource("shaman")
+})
+art = ExtResource("3")

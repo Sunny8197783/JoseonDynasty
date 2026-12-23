@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="TrainingBook" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://growth/training_book.gd" id="1"]
+[ext_resource type="Script" path="res://growth/training.gd" id="2"]
+[ext_resource type="Resource" path="res://growth/training/power.tres" id="t0"]
+[ext_resource type="Resource" path="res://growth/training/pace.tres" id="t1"]
+[ext_resource type="Resource" path="res://growth/training/feet.tres" id="t2"]
+[ext_resource type="Resource" path="res://growth/training/vigor.tres" id="t3"]
+[ext_resource type="Resource" path="res://growth/training/pull.tres" id="t4"]
+[ext_resource type="Resource" path="res://growth/training/wisdom.tres" id="t5"]
+
+[resource]
+script = ExtResource("1")
+trainings = Array[ExtResource("2")]([ExtResource("t0"), ExtResource("t1"), ExtResource("t2"), ExtResource("t3"), ExtResource("t4"), ExtResource("t5")])

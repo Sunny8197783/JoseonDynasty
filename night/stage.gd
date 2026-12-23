@@ -24,12 +24,18 @@ func ghosts() -> Array[GhostData]:
 	return met
 
 
-## 이 밤의 보스. 없으면 null
+## 이 밤의 마지막 보스
 func boss() -> GhostData:
+	return plan.last
+
+
+## 도중에 만나는 보스들. 나오는 차례대로
+func mid_bosses() -> Array[GhostData]:
+	var found: Array[GhostData] = []
 	for event in plan.events:
 		if event.kind.boss:
-			return event.kind
-	return null
+			found.append(event.kind)
+	return found
 
 
 func opened() -> bool:

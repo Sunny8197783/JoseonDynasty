@@ -1,8 +1,9 @@
-[gd_resource type="Resource" script_class="Upgrade" load_steps=10 format=3]
+[gd_resource type="Resource" script_class="Upgrade" load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://growth/upgrade.gd" id="1"]
 [ext_resource type="Script" path="res://growth/growth_step.gd" id="3"]
 [ext_resource type="Texture2D" path="res://growth/talismans.png" id="2"]
+[ext_resource type="Texture2D" path="res://growth/shaman/talismans.png" id="4"]
 
 [sub_resource type="Resource" id="s0"]
 script = ExtResource("3")
@@ -56,6 +57,9 @@ size = 1.0
 script = ExtResource("1")
 id = &"talismans"
 kind = 4
-title = "날아가는 부적"
+title = "부적"
 picture = ExtResource("2")
+pictures = Dictionary[StringName, Texture2D]({
+&"shaman": ExtResource("4")
+})
 steps = Array[ExtResource("3")]([SubResource("s0"), SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4"), SubResource("s5")])

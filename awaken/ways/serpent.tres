@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="Awakening" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://awaken/awakening.gd" id="1"]
+[ext_resource type="Texture2D" path="res://awaken/pages/serpent.png" id="2"]
+[ext_resource type="Script" path="res://awaken/arts/art_serpent.gd" id="3"]
+
+[resource]
+script = ExtResource("1")
+id = &"serpent"
+title = "먹 이무기"
+line = "먹물 속에서 이무기가\n솟아 후려친다"
+good = 1
+page = ExtResource("2")
+art = ExtResource("3")

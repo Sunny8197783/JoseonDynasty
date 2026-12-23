@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="Awakening" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://awaken/awakening.gd" id="1"]
+[ext_resource type="Texture2D" path="res://awaken/pages/trail.png" id="2"]
+[ext_resource type="Script" path="res://awaken/arts/art_trail.gd" id="3"]
+
+[resource]
+script = ExtResource("1")
+id = &"trail"
+title = "먹길"
+line = "달린 자리마다\n먹물이 길게 남는다"
+good = 0
+page = ExtResource("2")
+art = ExtResource("3")

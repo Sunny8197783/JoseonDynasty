@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="GhostData" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://enemy/ghost_data.gd" id="1"]
+[ext_resource type="Script" path="res://enemy/saja_habit.gd" id="8"]
+[ext_resource type="Texture2D" path="res://enemy/saja_drift.png" id="p0"]
+[ext_resource type="Texture2D" path="res://enemy/saja_call.png" id="p1"]
+[ext_resource type="Texture2D" path="res://enemy/saja_raise.png" id="p2"]
+[ext_resource type="Texture2D" path="res://enemy/saja_throw.png" id="p3"]
+[ext_resource type="Texture2D" path="res://enemy/saja_reel.png" id="p4"]
+
+[sub_resource type="Resource" id="habit"]
+script = ExtResource("8")
+every = 1.2
+reach = 560.0
+windup = 0.9
+
+[resource]
+script = ExtResource("1")
+id = &"saja"
+title = "저승사자"
+hint = "이름을 부르면 손이 솟는다"
+health = 600.0
+endure = 24.0
+speed = 120.0
+experience = 36.0
+weight = 30.0
+radius = 28.0
+picture_scale = 0.355
+foot = Vector2(256, 494)
+rank = 1
+stay = 70.0
+habit = SubResource("habit")
+acts = Dictionary[StringName, Array]({
+&"call": [ExtResource("p1")],
+&"raise": [ExtResource("p2")],
+&"throw": [ExtResource("p3")]
+})
+drift = ExtResource("p0")
+reel = ExtResource("p4")

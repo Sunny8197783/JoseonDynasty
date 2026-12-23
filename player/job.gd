@@ -24,9 +24,14 @@ enum Weapon { SWORD, HEAVEN }
 @export var held_scale := 1.0
 ## 자세마다 손의 자리(발 기준)와 물건이 기우는 각도를 (x, y, 각도)로
 @export var hands: Dictionary[StringName, Vector3] = {}
-## 끄면 저장 파일에 열렸다고 적힐 때까지(Save.raise(&"job", id)) 잠겨 있다.
-@export var open_from_start := true
+## 여는 값(엽전). 0이면 처음부터 열려 있고, 아니면 살 때까지(Purse.buy(&"job", id, price)) 잠겨 있다.
+@export var price := 0
+
+
+## 처음 쥔 무기의 이름. 깨달음의 길을 찾을 때 쓴다.
+func weapon_id() -> StringName:
+	return &"sword" if weapon == Weapon.SWORD else &"heaven"
 
 
 func opened() -> bool:
-	return open_from_start or Save.level_of(&"job", id) > 0
+	return price == 0 or Save.level_of(&"job", id) > 0

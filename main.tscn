@@ -1,4 +1,4 @@
-[gd_scene load_steps=54 format=3]
+[gd_scene load_steps=84 format=3]
 
 [ext_resource type="Script" path="res://player/player.gd" id="1"]
 [ext_resource type="Script" path="res://demo.gd" id="2"]
@@ -49,7 +49,45 @@
 [ext_resource type="AudioStream" path="res://night/sound/drum.wav" id="52"]
 [ext_resource type="AudioStream" path="res://night/sound/bell.wav" id="53"]
 
+[ext_resource type="Resource" path="res://growth/pool.tres" id="g0"]
+[ext_resource type="Resource" path="res://growth/power.tres" id="g1"]
+[ext_resource type="Resource" path="res://growth/pace.tres" id="g2"]
+[ext_resource type="Resource" path="res://growth/size.tres" id="g3"]
+[ext_resource type="Resource" path="res://growth/crit.tres" id="g4"]
+[ext_resource type="Resource" path="res://growth/shove.tres" id="g5"]
+[ext_resource type="Resource" path="res://growth/pull.tres" id="g6"]
+[ext_resource type="Resource" path="res://growth/wisdom.tres" id="g7"]
+[ext_resource type="Resource" path="res://growth/guard.tres" id="g8"]
+[ext_resource type="Resource" path="res://growth/vigor.tres" id="g9"]
+[ext_resource type="Resource" path="res://growth/deepen.tres" id="deep"]
+[ext_resource type="Script" path="res://night/last_night.gd" id="last"]
+[ext_resource type="Script" path="res://night/pay.gd" id="pay"]
+[ext_resource type="Script" path="res://menu/ghost_tally.gd" id="tally"]
+[ext_resource type="Resource" path="res://growth/training/book.tres" id="train"]
+[ext_resource type="Script" path="res://demo_measure.gd" id="measure"]
+[ext_resource type="Script" path="res://demo_page.gd" id="page"]
+[ext_resource type="Script" path="res://awaken/weapon_path.gd" id="80"]
+[ext_resource type="Resource" path="res://awaken/paths/sword.tres" id="p0"]
+[ext_resource type="Resource" path="res://awaken/paths/rite.tres" id="p1"]
+[ext_resource type="Resource" path="res://awaken/paths/heaven.tres" id="p2"]
+[ext_resource type="Resource" path="res://awaken/paths/talismans.tres" id="p3"]
+[ext_resource type="Resource" path="res://awaken/paths/bell.tres" id="p4"]
+[ext_resource type="Resource" path="res://awaken/paths/fan.tres" id="p5"]
+[ext_resource type="Resource" path="res://awaken/paths/knives.tres" id="p6"]
+[ext_resource type="Resource" path="res://awaken/paths/totem.tres" id="p7"]
+[ext_resource type="Resource" path="res://awaken/paths/tiger.tres" id="p8"]
+[ext_resource type="Resource" path="res://awaken/paths/pool.tres" id="p9"]
+[ext_resource type="Script" path="res://awaken/awakenings.gd" id="81"]
+[ext_resource type="Script" path="res://awaken/signs.gd" id="82"]
+[ext_resource type="Script" path="res://map/landmarks.gd" id="83"]
+[ext_resource type="Script" path="res://night/joy.gd" id="84"]
+[ext_resource type="Script" path="res://night/night_music.gd" id="85"]
+[ext_resource type="AudioStream" path="res://night/music/calm.ogg" id="86"]
+[ext_resource type="AudioStream" path="res://night/music/drive.ogg" id="87"]
+[ext_resource type="AudioStream" path="res://night/music/rush.ogg" id="88"]
+[ext_resource type="AudioStream" path="res://awaken/sound/chime.wav" id="89"]
 [ext_resource type="Script" path="res://main.gd" id="70"]
+[ext_resource type="Script" path="res://demo_awaken.gd" id="76"]
 [ext_resource type="Resource" path="res://night/stages.tres" id="71"]
 [ext_resource type="PackedScene" path="res://menu/main_menu.tscn" id="72"]
 [ext_resource type="PackedScene" path="res://menu/pause.tscn" id="73"]
@@ -61,9 +99,14 @@ y_sort_enabled = true
 script = ExtResource("70")
 stages = ExtResource("71")
 jobs = ExtResource("jobs")
+trainings = ExtResource("train")
 
 [node name="Arena" type="Node2D" parent="."]
 script = ExtResource("21")
+
+[node name="Landmarks" type="Node2D" parent="." node_paths=PackedStringArray("arena")]
+script = ExtResource("83")
+arena = NodePath("../Arena")
 
 [node name="Player" type="CharacterBody2D" parent="." node_paths=PackedStringArray("arena")]
 position = Vector2(1920, 1200)
@@ -82,18 +125,21 @@ arena = NodePath("../../Arena")
 script = ExtResource("17")
 
 [node name="RibbonA" type="Node2D" parent="Player"]
+z_index = 1
 script = ExtResource("4")
 phase = 0.0
 width = 8.5
 segment = 4.2
 
 [node name="RibbonB" type="Node2D" parent="Player"]
+z_index = 1
 script = ExtResource("4")
 phase = 2.1
 width = 7.0
 segment = 3.2
 
 [node name="Body" type="Node2D" parent="Player"]
+z_index = 2
 scale = Vector2(0.41, 0.41)
 script = ExtResource("3")
 
@@ -162,7 +208,7 @@ script = ExtResource("6")
 [node name="Growth" type="Node" parent="." node_paths=PackedStringArray("player")]
 script = ExtResource("31")
 player = NodePath("../Player")
-choices = Array[ExtResource("33")]([ExtResource("40"), ExtResource("41"), ExtResource("42"), ExtResource("43"), ExtResource("44"), ExtResource("45"), ExtResource("46"), ExtResource("47"), ExtResource("48"), ExtResource("w1"), ExtResource("w2"), ExtResource("w3"), ExtResource("w4"), ExtResource("w5"), ExtResource("w6"), ExtResource("w7")])
+choices = Array[ExtResource("33")]([ExtResource("40"), ExtResource("41"), ExtResource("42"), ExtResource("43"), ExtResource("44"), ExtResource("45"), ExtResource("46"), ExtResource("47"), ExtResource("48"), ExtResource("w1"), ExtResource("w2"), ExtResource("w3"), ExtResource("w4"), ExtResource("w5"), ExtResource("w6"), ExtResource("w7"), ExtResource("g0"), ExtResource("g1"), ExtResource("g2"), ExtResource("g3"), ExtResource("g4"), ExtResource("g5"), ExtResource("g6"), ExtResource("g7"), ExtResource("g8"), ExtResource("g9")])
 
 [node name="Omens" type="Node2D" parent="."]
 script = ExtResource("60")
@@ -194,6 +240,47 @@ process_mode = 3
 stream = ExtResource("53")
 volume_db = -4.0
 
+[node name="Joy" type="Node" parent="." node_paths=PackedStringArray("player", "ghosts")]
+script = ExtResource("84")
+player = NodePath("../Player")
+ghosts = NodePath("../Ghosts")
+
+[node name="Music" type="Node" parent="." node_paths=PackedStringArray("joy", "night", "player")]
+script = ExtResource("85")
+joy = NodePath("../Joy")
+night = NodePath("../Night")
+player = NodePath("../Player")
+
+[node name="Calm" type="AudioStreamPlayer" parent="Music"]
+bus = &"Music"
+stream = ExtResource("86")
+
+[node name="Drive" type="AudioStreamPlayer" parent="Music"]
+bus = &"Music"
+stream = ExtResource("87")
+
+[node name="Rush" type="AudioStreamPlayer" parent="Music"]
+bus = &"Music"
+stream = ExtResource("88")
+
+[node name="Awakenings" type="Node2D" parent="." node_paths=PackedStringArray("player", "ghosts", "growth", "night")]
+script = ExtResource("81")
+paths = Array[ExtResource("80")]([ExtResource("p0"), ExtResource("p1"), ExtResource("p2"), ExtResource("p3"), ExtResource("p4"), ExtResource("p5"), ExtResource("p6"), ExtResource("p7"), ExtResource("p8"), ExtResource("p9")])
+player = NodePath("../Player")
+ghosts = NodePath("../Ghosts")
+growth = NodePath("../Growth")
+night = NodePath("../Night")
+deepen = ExtResource("deep")
+
+[node name="Signs" type="Node2D" parent="." node_paths=PackedStringArray("awakenings", "player")]
+script = ExtResource("82")
+awakenings = NodePath("../Awakenings")
+player = NodePath("../Player")
+
+[node name="Chime" type="AudioStreamPlayer" parent="Signs"]
+stream = ExtResource("89")
+volume_db = -12.0
+
 [node name="Souls" type="Node2D" parent="." node_paths=PackedStringArray("player", "ghosts", "growth")]
 script = ExtResource("32")
 player = NodePath("../Player")
@@ -211,13 +298,14 @@ player = NodePath("../Player")
 ghosts = NodePath("../Ghosts")
 camera = NodePath("../Player/Camera")
 
-[node name="Run" parent="." node_paths=PackedStringArray("player", "ghosts", "camera", "growth", "souls", "night") instance=ExtResource("23")]
+[node name="Run" parent="." node_paths=PackedStringArray("player", "ghosts", "camera", "growth", "souls", "night", "awakenings") instance=ExtResource("23")]
 player = NodePath("../Player")
 ghosts = NodePath("../Ghosts")
 camera = NodePath("../Player/Camera")
 growth = NodePath("../Growth")
 souls = NodePath("../Souls")
 night = NodePath("../Night")
+awakenings = NodePath("../Awakenings")
 
 [node name="Intro" parent="." instance=ExtResource("75")]
 
@@ -227,11 +315,45 @@ body = NodePath("../Player/Body")
 flash = NodePath("../Player/Body/Lean/Flash")
 camera = NodePath("../Player/Camera")
 
-[node name="Pause" parent="." node_paths=PackedStringArray("run") instance=ExtResource("73")]
+[node name="Pause" parent="." node_paths=PackedStringArray("run", "behind") instance=ExtResource("73")]
 run = NodePath("../Run")
+behind = [NodePath("../Run/Hud/Time"), NodePath("../Run/Hud/Mark"), NodePath("../Run/Hud/Felled")]
+
+[node name="Pay" type="Node" parent="." node_paths=PackedStringArray("night", "ghosts")]
+script = ExtResource("pay")
+night = NodePath("../Night")
+ghosts = NodePath("../Ghosts")
+
+[node name="Tally" type="Node" parent="." node_paths=PackedStringArray("ghosts")]
+script = ExtResource("tally")
+ghosts = NodePath("../Ghosts")
+
+[node name="LastNight" type="Node" parent="." node_paths=PackedStringArray("night", "ghosts", "player", "run", "music")]
+script = ExtResource("last")
+night = NodePath("../Night")
+ghosts = NodePath("../Ghosts")
+player = NodePath("../Player")
+run = NodePath("../Run")
+music = NodePath("../Music")
 
 [node name="DemoMenu" type="Node" parent="."]
 script = ExtResource("74")
+
+[node name="DemoAwaken" type="Node" parent="." node_paths=PackedStringArray("awakenings", "growth")]
+script = ExtResource("76")
+awakenings = NodePath("../Awakenings")
+growth = NodePath("../Growth")
+
+[node name="DemoMeasure" type="Node" parent="." node_paths=PackedStringArray("awakenings", "ghosts", "souls")]
+script = ExtResource("measure")
+awakenings = NodePath("../Awakenings")
+ghosts = NodePath("../Ghosts")
+souls = NodePath("../Souls")
+
+[node name="DemoPage" type="Node" parent="." node_paths=PackedStringArray("awakenings", "ghosts")]
+script = ExtResource("page")
+awakenings = NodePath("../Awakenings")
+ghosts = NodePath("../Ghosts")
 
 [node name="Demo" type="Node" parent="." node_paths=PackedStringArray("player", "ghosts", "run", "souls")]
 script = ExtResource("2")

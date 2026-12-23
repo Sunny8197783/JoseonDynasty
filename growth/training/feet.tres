@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="Training" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://growth/training.gd" id="1"]
+[ext_resource type="Texture2D" path="res://growth/fast_feet.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"feet"
+title = "날랜 발"
+line = "더 빨리 달린다"
+picture = ExtResource("2")
+stat = 4
+each = 0.02
+prices = Array[int]([40, 80, 140])
